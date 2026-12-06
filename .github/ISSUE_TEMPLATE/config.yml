@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/jmarc9901/algoviz/security/advisories/new
+    about: Please report security vulnerabilities privately.
+  - name: Live demo
+    url: https://jmarc9901.github.io/algoviz/
+    about: Try the latest version before opening an issue.

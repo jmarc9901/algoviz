@@ -1,85 +1,147 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlgoViz — Visualizador de Algoritmos de Ordenamiento</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <header>
-    <h1>⚡ AlgoViz</h1>
-    <p class="subtitle">Visualizador paso a paso de algoritmos de ordenamiento · 100&nbsp;% offline</p>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AlgoViz — Visualizador de Algoritmos de Ordenamiento</title>
+    <meta
+      name="description"
+      content="AlgoViz: visualizador interactivo paso a paso de algoritmos de ordenamiento con benchmark, edición manual de barras y cero dependencias."
+    />
+    <meta name="theme-color" content="#0f1220" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/" />
 
-  <main>
-    <!-- Controles -->
-    <section class="controls card">
-      <label>
-        Algoritmo
-        <select id="algo"></select>
-      </label>
-      <label>
-        Tamaño <span id="sizeVal">40</span>
-        <input type="range" id="size" min="8" max="120" value="40" />
-      </label>
-      <label>
-        Velocidad <span id="speedVal">60</span>
-        <input type="range" id="speed" min="0" max="100" value="60" />
-      </label>
-      <label>
-        Datos
-        <select id="pattern">
-          <option value="random">Aleatorios</option>
-          <option value="nearly">Casi ordenados</option>
-          <option value="reversed">Invertidos</option>
-          <option value="few">Pocos valores</option>
-          <option value="sorted">Ya ordenados</option>
-        </select>
-      </label>
-      <div class="buttons">
-        <button id="btnGen" class="primary">Generar</button>
-        <button id="btnPlay">▶ Reproducir</button>
-        <button id="btnStep">Paso a paso</button>
-        <button id="btnReset">Reiniciar</button>
-      </div>
-    </section>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AlgoViz — Sorting Algorithm Visualizer" />
+    <meta
+      property="og:description"
+      content="Step through sorting algorithms, edit the input by dragging, and benchmark them on the same data. Zero dependencies, fully offline."
+    />
+    <meta property="og:url" content="https://jmarc9901.github.io/algoviz/" />
+    <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AlgoViz — Sorting Algorithm Visualizer" />
+    <meta
+      name="twitter:description"
+      content="Step through sorting algorithms, edit the input by dragging, and benchmark them on the same data. Zero dependencies, fully offline."
+    />
+    <meta name="twitter:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
 
-    <!-- Estadísticas -->
-    <section class="stats card">
-      <div class="stat"><span class="stat-label">Comparaciones</span><span id="statCmp" class="stat-value">0</span></div>
-      <div class="stat"><span class="stat-label">Intercambios</span><span id="statSwap" class="stat-value">0</span></div>
-      <div class="stat"><span class="stat-label">Escrituras</span><span id="statWrite" class="stat-value">0</span></div>
-      <div class="stat"><span class="stat-label">Paso</span><span id="statStep" class="stat-value">0</span></div>
-      <div class="stat"><span class="stat-label">Estado</span><span id="statState" class="stat-value">listo</span></div>
-      <div class="legend">
-        <span><i class="dot dot-compare"></i>comparando</span>
-        <span><i class="dot dot-swap"></i>intercambio</span>
-        <span><i class="dot dot-write"></i>escritura</span>
-        <span><i class="dot dot-pivot"></i>pivote</span>
-        <span><i class="dot dot-sorted"></i>ordenado</span>
-      </div>
-    </section>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>⚡ AlgoViz</h1>
+      <p class="subtitle">
+        Visualizador paso a paso de algoritmos de ordenamiento · 100&nbsp;% offline
+      </p>
+    </header>
 
-    <!-- Visualización -->
-    <section class="viz card" id="viz" aria-label="Barras del array"></section>
-    <p class="viz-hint">💡 Arrastra cualquier barra hacia arriba o hacia abajo para editar su valor.</p>
+    <main>
+      <!-- Controls -->
+      <section class="controls card">
+        <label>
+          Algoritmo
+          <select id="algo"></select>
+        </label>
+        <label>
+          Tamaño <span id="sizeVal">40</span>
+          <input type="range" id="size" min="8" max="120" value="40" />
+        </label>
+        <label>
+          Velocidad <span id="speedVal">60</span>
+          <input type="range" id="speed" min="0" max="100" value="60" />
+        </label>
+        <label>
+          Datos
+          <select id="pattern">
+            <option value="random">Aleatorios</option>
+            <option value="nearly">Casi ordenados</option>
+            <option value="reversed">Invertidos</option>
+            <option value="few">Pocos valores</option>
+            <option value="sorted">Ya ordenados</option>
+          </select>
+        </label>
+        <div class="buttons">
+          <button id="btnGen" class="primary">Generar</button>
+          <button id="btnPlay">▶ Reproducir</button>
+          <button id="btnBack" title="Paso atrás">◀ Atrás</button>
+          <button id="btnStep">Paso a paso</button>
+          <button id="btnReset">Reiniciar</button>
+        </div>
+      </section>
 
-    <!-- Benchmark -->
-    <section class="benchmark card">
-      <div class="bench-head">
-        <h2>📊 Benchmark</h2>
-        <p>Ejecuta todos los algoritmos sobre los mismos datos y compara operaciones y tiempo.</p>
-      </div>
-      <button id="btnBench" class="primary">Comparar algoritmos</button>
-      <div id="benchResults"></div>
-    </section>
-  </main>
+      <!-- Statistics -->
+      <section class="stats card">
+        <div class="stat">
+          <span class="stat-label">Comparaciones</span
+          ><span id="statCmp" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Intercambios</span
+          ><span id="statSwap" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Escrituras</span><span id="statWrite" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Paso</span><span id="statStep" class="stat-value">0 / 0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Estado</span><span id="statState" class="stat-value">listo</span>
+        </div>
+        <div class="legend">
+          <span><i class="dot dot-compare"></i>comparando</span>
+          <span><i class="dot dot-swap"></i>intercambio</span>
+          <span><i class="dot dot-write"></i>escritura</span>
+          <span><i class="dot dot-pivot"></i>pivote</span>
+          <span><i class="dot dot-sorted"></i>ordenado</span>
+        </div>
+        <div class="timeline-wrap">
+          <input
+            type="range"
+            id="timeline"
+            min="0"
+            max="0"
+            value="0"
+            step="1"
+            aria-label="Progreso de la animación"
+          />
+          <span id="timelineVal" class="timeline-val">0 / 0</span>
+        </div>
+      </section>
 
-  <footer>
-    <p>AlgoViz · implementado en JavaScript puro, sin dependencias ni conexión a internet.</p>
-  </footer>
+      <!-- Visualization -->
+      <section
+        class="viz card"
+        id="viz"
+        role="img"
+        tabindex="0"
+        aria-label="Barras del array"
+      ></section>
+      <p class="viz-hint">
+        💡 Arrastra cualquier barra hacia arriba o hacia abajo para editar su valor.
+      </p>
 
-  <script src="app.js"></script>
-</body>
+      <!-- Benchmark -->
+      <section class="benchmark card">
+        <div class="bench-head">
+          <h2>📊 Benchmark</h2>
+          <p>Ejecuta todos los algoritmos sobre los mismos datos y compara operaciones y tiempo.</p>
+        </div>
+        <button id="btnBench" class="primary">Comparar algoritmos</button>
+        <div id="benchResults"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>AlgoViz · implementado en JavaScript puro, sin dependencias ni conexión a internet.</p>
+    </footer>
+
+    <noscript>AlgoViz necesita JavaScript para animar los algoritmos.</noscript>
+
+    <script src="app.js"></script>
+  </body>
 </html>

@@ -1,4 +1,16 @@
-# SO / editores
+# OS / editors
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Node
 node_modules/
+dist/
+coverage/
+.eslintcache
+
+# Local env
+.env
+.env.*

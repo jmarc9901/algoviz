@@ -1,0 +1,44 @@
+{
+  "name": "algoviz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive step-by-step sorting algorithm visualizer with a built-in benchmark. Zero runtime dependencies.",
+  "homepage": "https://jmarc9901.github.io/algoviz/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jmarc9901/algoviz.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jmarc9901/algoviz/issues"
+  },
+  "license": "MIT",
+  "author": "Juan Marcos",
+  "keywords": [
+    "sorting",
+    "algorithms",
+    "visualization",
+    "visualizer",
+    "education",
+    "javascript",
+    "benchmark"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests",
+    "test:watch": "node --test --watch tests",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.0.0",
+    "prettier": "^3.10.0"
+  }
+}

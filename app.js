@@ -1,21 +1,22 @@
 "use strict";
 
 /* ==========================================================================
-   AlgoViz — motor de visualización de algoritmos de ordenamiento
+   AlgoViz — sorting algorithm visualization engine
    --------------------------------------------------------------------------
-   Cada algoritmo es un generador que recibe UNA COPIA del array y va
-   produciendo "frames": instantáneas del array + resaltados (comparación,
-   intercambio, escritura, pivote, ordenado). El animador solo renderiza
-   frames; los contadores (comparaciones, intercambios, escrituras) se
-   calculan a partir del tipo de frame. Esto hace que visualización y
-   benchmark compartan exactamente el mismo código.
+   Each algorithm is a generator that receives a COPY of the array and yields
+   "frames": snapshots of the array plus the indices being compared, swapped,
+   written, used as a pivot or already sorted. The animator only renders
+   frames; counters are derived from the frame type, so visualization and
+   benchmark share exactly the same code.
 
-   Interacción:
-   - Cambiar tamaño / patrón / algoritmo regenera el array al instante.
-   - Arrastrar sobre una barra edita su valor manualmente.
+   Interaction:
+   - Changing size / pattern / algorithm regenerates the array instantly.
+   - Dragging a bar edits its value and rebuilds the run on pointer release.
+   - The timeline can scrub forward and backward because every frame is
+     precomputed and counters are stored as a prefix table.
    ========================================================================== */
 
-/* --------------------------- Generadores de frames ----------------------- */
+/* --------------------------- Frame generators ---------------------------- */
 
 function makeFrame(arr, opts = {}) {
   return {
@@ -43,7 +44,7 @@ function* bubbleSort(input) {
         swapped = true;
       }
     }
-    if (!swapped) break; // ya está ordenado
+    if (!swapped) break; // already sorted
   }
   yield makeFrame(arr, { sorted: allIdx(n) });
 }
@@ -71,17 +72,16 @@ function* selectionSort(input) {
 function* insertionSort(input) {
   const arr = input.slice();
   const n = arr.length;
+  // Adjacent-swap variant: every intermediate frame stays a valid
+  // permutation, so the bars never show duplicated or missing values.
   for (let i = 1; i < n; i++) {
-    const key = arr[i];
-    let j = i - 1;
-    while (j >= 0 && arr[j] > key) {
-      yield makeFrame(arr, { compare: [j, j + 1] });
-      arr[j + 1] = arr[j];
-      yield makeFrame(arr, { write: [j + 1] });
+    let j = i;
+    while (j > 0 && arr[j - 1] > arr[j]) {
+      yield makeFrame(arr, { compare: [j - 1, j] });
+      [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]];
+      yield makeFrame(arr, { swap: [j - 1, j] });
       j--;
     }
-    arr[j + 1] = key;
-    yield makeFrame(arr, { write: [j + 1] });
     yield makeFrame(arr, { sorted: allIdx(i + 1) });
   }
   yield makeFrame(arr, { sorted: allIdx(n) });
@@ -99,27 +99,29 @@ function* mergeRec(arr, aux, lo, hi) {
   const mid = (lo + hi) >> 1;
   yield* mergeRec(arr, aux, lo, mid);
   yield* mergeRec(arr, aux, mid + 1, hi);
+
+  // Copy the current (already sorted) halves into the auxiliary buffer.
   for (let k = lo; k <= hi; k++) aux[k] = arr[k];
+
+  // Merge into a temporary block first. Committing the whole block at once
+  // keeps every visible frame a valid permutation (no duplicated bars while
+  // one half is being overwritten) and lets comparisons highlight the real
+  // source positions in `arr`.
+  const merged = new Array(hi - lo + 1);
   let i = lo;
   let j = mid + 1;
-  for (let k = lo; k <= hi; k++) {
-    if (i > mid) {
-      arr[k] = aux[j++];
-      yield makeFrame(arr, { write: [k] });
-    } else if (j > hi) {
-      arr[k] = aux[i++];
-      yield makeFrame(arr, { write: [k] });
-    } else {
-      yield makeFrame(arr, { compare: [i, j] });
-      if (aux[j] < aux[i]) {
-        arr[k] = aux[j++];
-        yield makeFrame(arr, { write: [k] });
-      } else {
-        arr[k] = aux[i++];
-        yield makeFrame(arr, { write: [k] });
-      }
-    }
+  let t = 0;
+  while (i <= mid && j <= hi) {
+    yield makeFrame(arr, { compare: [i, j] });
+    if (aux[j] < aux[i]) merged[t++] = aux[j++];
+    else merged[t++] = aux[i++];
   }
+  while (i <= mid) merged[t++] = aux[i++];
+  while (j <= hi) merged[t++] = aux[j++];
+
+  for (let k = 0; k < merged.length; k++) arr[lo + k] = merged[k];
+  const range = Array.from({ length: merged.length }, (_, k) => lo + k);
+  yield makeFrame(arr, { write: range });
 }
 
 function* quickSort(input) {
@@ -190,7 +192,7 @@ const ALGORITHMS = {
   "Heap Sort": heapSort,
 };
 
-/* --------------------------- Generación de datos ------------------------- */
+/* --------------------------- Data generation ----------------------------- */
 
 function generateArray(size, pattern) {
   const arr = Array.from({ length: size }, () => Math.floor(Math.random() * 95) + 5);
@@ -223,7 +225,15 @@ function generateArray(size, pattern) {
   return arr;
 }
 
-/* ------------------------------- Animación ------------------------------- */
+const PATTERN_LABELS = {
+  random: "Aleatorios",
+  nearly: "Casi ordenados",
+  reversed: "Invertidos",
+  few: "Pocos valores",
+  sorted: "Ya ordenados",
+};
+
+/* ------------------------------- Animation ------------------------------- */
 
 const $ = (id) => document.getElementById(id);
 
@@ -232,18 +242,27 @@ const sizeSlider = $("size");
 const speedSlider = $("speed");
 const algoSelect = $("algo");
 const patternSelect = $("pattern");
+const timeline = $("timeline");
 
 let frames = [];
+let prefix = []; // prefix[i] = counters after consuming frames[0..i-1]
 let idx = 0;
 let timer = null;
 let counters = { compare: 0, swap: 0, write: 0 };
-let baseArray = []; // array base (también editable arrastrando las barras)
-let editing = null; // { index } mientras se arrastra una barra
+let baseArray = [];
+let baseEdited = false;
+let editing = null; // { index } while a bar is being dragged
+let bars = []; // cached DOM bars, updated in place
+let lastBenchmark = [];
 
 function delayMs() {
-  // slider 0..100 -> 200ms..2ms (a mayor valor, más rápido)
+  // slider 0..100 -> 200ms..2ms (higher value = faster)
   const v = Number(speedSlider.value);
   return Math.round(200 - (v / 100) * 198);
+}
+
+function setState(text) {
+  $("statState").textContent = text;
 }
 
 function stop() {
@@ -251,12 +270,33 @@ function stop() {
     clearInterval(timer);
     timer = null;
   }
-  $("btnPlay").textContent = "▶ Reproducir";
-  $("btnPlay").classList.remove("primary");
+  const btn = $("btnPlay");
+  btn.textContent = "▶ Reproducir";
+  btn.classList.remove("primary");
   $("btnStep").disabled = false;
+  $("btnBack").disabled = false;
+}
+
+function clearViz() {
+  if (typeof vizEl.replaceChildren === "function") vizEl.replaceChildren();
+  else vizEl.innerHTML = "";
+}
+
+function ensureBars(n) {
+  if (bars.length === n) return;
+  clearViz();
+  bars = [];
+  for (let i = 0; i < n; i++) {
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.dataset.index = String(i);
+    vizEl.appendChild(bar);
+    bars.push(bar);
+  }
 }
 
 function render(frame) {
+  if (!frame) return;
   const n = frame.arr.length;
   const max = Math.max(...frame.arr, 1);
   const comparing = new Set(frame.compare || []);
@@ -265,48 +305,98 @@ function render(frame) {
   const pivot = frame.pivot;
   const sorted = new Set(frame.sorted);
 
-  vizEl.innerHTML = "";
+  ensureBars(n);
+
   for (let i = 0; i < n; i++) {
-    const bar = document.createElement("div");
-    bar.className = "bar";
-    bar.dataset.index = String(i);
-    bar.style.height = `${(frame.arr[i] / max) * 100}%`;
-    if (sorted.has(i)) bar.classList.add("sorted");
-    else if (swapping.has(i)) bar.classList.add("swap");
-    else if (writing.has(i)) bar.classList.add("write");
-    else if (i === pivot) bar.classList.add("pivot");
-    else if (comparing.has(i)) bar.classList.add("compare");
-    vizEl.appendChild(bar);
+    const bar = bars[i];
+    const height = `${(frame.arr[i] / max) * 100}%`;
+    if (bar.style.height !== height) bar.style.height = height;
+
+    let className = "bar";
+    if (sorted.has(i)) className += " sorted";
+    else if (swapping.has(i)) className += " swap";
+    else if (writing.has(i)) className += " write";
+    else if (i === pivot) className += " pivot";
+    else if (comparing.has(i)) className += " compare";
+    if (bar.className !== className) bar.className = className;
   }
 
+  updateStats();
+}
+
+function updateStats() {
   $("statCmp").textContent = counters.compare;
   $("statSwap").textContent = counters.swap;
   $("statWrite").textContent = counters.write;
-  $("statStep").textContent = `${idx} / ${frames.length}`;
+
+  const total = frames.length;
+  const stepText = total ? `${Math.min(idx + 1, total)} / ${total}` : "0 / 0";
+  $("statStep").textContent = stepText;
+
+  if (timeline) {
+    timeline.max = String(Math.max(0, total - 1));
+    timeline.value = String(idx);
+    timeline.setAttribute("aria-valuetext", stepText);
+  }
+  const timelineVal = $("timelineVal");
+  if (timelineVal) timelineVal.textContent = stepText;
+}
+
+function buildPrefix() {
+  prefix = new Array(frames.length + 1);
+  let compare = 0;
+  let swap = 0;
+  let write = 0;
+  prefix[0] = { compare, swap, write };
+  for (let i = 0; i < frames.length; i++) {
+    const frame = frames[i];
+    if (frame.compare) compare++;
+    if (frame.swap) swap++;
+    if (frame.write) write += frame.write.length;
+    prefix[i + 1] = { compare, swap, write };
+  }
+}
+
+function seek(target) {
+  if (!frames.length) return;
+  const k = Math.max(0, Math.min(target, frames.length - 1));
+  idx = k;
+  counters = { ...prefix[k + 1] };
+  render(frames[k]);
+  if (k === frames.length - 1) setState("✓ ordenado");
+  else if (k === 0) setState("listo");
+  else setState("pausado");
 }
 
 function nextFrame() {
-  if (idx >= frames.length) {
+  if (!frames.length) return;
+  if (idx >= frames.length - 1) {
     stop();
-    $("statState").textContent = "✓ ordenado";
+    setState("✓ ordenado");
     return;
   }
-  const f = frames[idx];
-  idx += 1;
-  if (f.compare) counters.compare++;
-  if (f.swap) counters.swap++;
-  if (f.write) counters.write++;
-  $("statState").textContent = "ejecutando…";
-  render(f);
+  seek(idx + 1);
+  setState(idx >= frames.length - 1 ? "✓ ordenado" : "ejecutando…");
+  if (idx >= frames.length - 1) stop();
+}
+
+function prevFrame() {
+  if (!frames.length) return;
+  stop();
+  seek(idx - 1);
 }
 
 function rebuild() {
-  // Reconstruye los frames a partir del array base actual
+  stop();
   const gen = ALGORITHMS[algoSelect.value];
-  frames = [...gen(baseArray.slice())];
+  const generated = [...gen(baseArray.slice())];
+  // The first frame is the untouched input, so scrubbing to 0 shows the
+  // starting state with zero operations counted.
+  frames = [makeFrame(baseArray), ...generated];
+  buildPrefix();
   idx = 0;
   counters = { compare: 0, swap: 0, write: 0 };
-  $("statState").textContent = "listo";
+  setState("listo");
   render(frames[0]);
   $("benchResults").innerHTML = "";
 }
@@ -314,99 +404,180 @@ function rebuild() {
 function reset() {
   stop();
   baseArray = generateArray(Number(sizeSlider.value), patternSelect.value);
+  baseEdited = false;
   rebuild();
 }
 
 function play() {
   if (timer) {
-    stop();
+    pause();
     return;
   }
-  if (idx >= frames.length) reset();
-  $("btnPlay").textContent = "⏸ Pausar";
-  $("btnPlay").classList.add("primary");
+  if (!frames.length) return;
+  if (idx >= frames.length - 1) seek(0);
+
+  const btn = $("btnPlay");
+  btn.textContent = "⏸ Pausar";
+  btn.classList.add("primary");
   $("btnStep").disabled = true;
+  setState("ejecutando…");
   timer = setInterval(nextFrame, delayMs());
 }
 
-/* -------------------- Edición manual de barras (drag) -------------------- */
+function restartTimer() {
+  if (!timer) return;
+  clearInterval(timer);
+  timer = setInterval(nextFrame, delayMs());
+}
+
+function pause() {
+  if (!timer) return;
+  stop();
+  setState("pausado");
+}
+
+/* -------------------- Manual bar editing (drag) -------------------------- */
 
 const MIN_VAL = 5;
 const MAX_VAL = 100;
 
 function valueFromY(y) {
   const rect = vizEl.getBoundingClientRect();
-  const ratio = 1 - (y - rect.top) / rect.height; // 0 abajo -> 1 arriba
+  const ratio = 1 - (y - rect.top) / rect.height; // 0 bottom -> 1 top
   const v = MIN_VAL + Math.max(0, Math.min(1, ratio)) * (MAX_VAL - MIN_VAL);
   return Math.round(v);
 }
 
 function startEdit(index) {
+  if (!frames.length) return;
+  if (!Number.isInteger(index) || index < 0 || index >= baseArray.length) return;
   stop();
-  baseArray = frames[0].arr.slice(); // sincroniza el array base con lo mostrado
+  seek(0); // editing always starts from the untouched input
   editing = { index };
   vizEl.classList.add("editing");
+  setState("editando…");
 }
 
 function applyEdit(y) {
   if (!editing) return;
-  const v = valueFromY(y);
-  baseArray[editing.index] = v;
-  rebuild();
+  const value = valueFromY(y);
+  if (baseArray[editing.index] === value) return;
+  baseArray[editing.index] = value;
+  baseEdited = true;
+
+  // Update bar heights in place. Frames are only rebuilt on pointer release,
+  // so dragging stays smooth even with hundreds of elements.
+  const max = Math.max(...baseArray, 1);
+  for (let i = 0; i < bars.length; i++) {
+    bars[i].style.height = `${(baseArray[i] / max) * 100}%`;
+  }
+  if (bars[editing.index]) bars[editing.index].className = "bar write";
 }
 
 function endEdit() {
   if (!editing) return;
   editing = null;
   vizEl.classList.remove("editing");
+  rebuild();
 }
 
 vizEl.addEventListener("pointerdown", (e) => {
   const bar = e.target.closest(".bar");
   if (!bar) return;
   startEdit(Number(bar.dataset.index));
-  bar.setPointerCapture(e.pointerId);
+  if (typeof vizEl.setPointerCapture === "function") {
+    try {
+      vizEl.setPointerCapture(e.pointerId);
+    } catch {
+      /* synthetic events may not have an active pointer */
+    }
+  }
   applyEdit(e.clientY);
   e.preventDefault();
 });
 vizEl.addEventListener("pointermove", (e) => {
   if (editing) applyEdit(e.clientY);
 });
-vizEl.addEventListener("pointerup", endEdit);
+vizEl.addEventListener("pointerup", (e) => {
+  if (!editing) return;
+  if (typeof vizEl.releasePointerCapture === "function") {
+    try {
+      vizEl.releasePointerCapture(e.pointerId);
+    } catch {
+      /* pointer may already be released */
+    }
+  }
+  endEdit();
+});
 vizEl.addEventListener("pointercancel", endEdit);
+vizEl.addEventListener("lostpointercapture", endEdit);
 
 /* ------------------------------- Benchmark ------------------------------- */
 
+function countOps(gen, input) {
+  let compare = 0;
+  let swap = 0;
+  let write = 0;
+  for (const frame of gen(input)) {
+    if (frame.compare) compare++;
+    if (frame.swap) swap++;
+    if (frame.write) write += frame.write.length;
+  }
+  return { compare, swap, write };
+}
+
+function consume(gen, input) {
+  let last = null;
+  for (const frame of gen(input)) last = frame;
+  return last;
+}
+
+function medianTime(gen, input) {
+  consume(gen, input); // warm-up
+  const times = [];
+  const targetMs = 12;
+  let elapsed = 0;
+  let reps = 0;
+  while (elapsed < targetMs && reps < 80) {
+    const t0 = performance.now();
+    consume(gen, input);
+    const dt = performance.now() - t0;
+    times.push(dt);
+    elapsed += dt;
+    reps++;
+  }
+  times.sort((a, b) => a - b);
+  return times.length ? times[Math.floor(times.length / 2)] : 0;
+}
+
 function runBenchmark() {
-  const size = Math.min(Number(sizeSlider.value), 120);
-  const base = generateArray(size, "random");
+  if (!baseArray.length) return;
+
+  // Compare all algorithms on the SAME current data, including manual edits.
+  const input = baseArray.slice();
   const results = [];
 
   for (const [name, gen] of Object.entries(ALGORITHMS)) {
-    const t0 = performance.now();
-    let compare = 0;
-    let swap = 0;
-    let write = 0;
-    for (const f of gen(base.slice())) {
-      if (f.compare) compare++;
-      if (f.swap) swap++;
-      if (f.write) write++;
-    }
+    const { compare, swap, write } = countOps(gen, input);
     results.push({
       name,
       compare,
       swap,
       write,
       ops: compare + swap + write,
-      time: performance.now() - t0,
+      time: medianTime(gen, input),
     });
   }
 
-  results.sort((a, b) => a.time - b.time);
-  const bestOps = Math.min(...results.map((r) => r.ops)) || 1;
-  const bestTime = results[0].time || 0.001;
+  results.sort((a, b) => a.ops - b.ops || a.time - b.time);
+
+  const minOps = Math.min(...results.map((r) => r.ops));
+  const maxOps = Math.max(...results.map((r) => r.ops), 1);
+  const minTime = Math.min(...results.map((r) => r.time));
 
   const fmt = (n) => n.toLocaleString("es");
+  const patternLabel = PATTERN_LABELS[patternSelect.value] || patternSelect.value;
+  const editedNote = baseEdited ? " · datos editados a mano" : "";
 
   let html = `<div class="bench-scroll">
     <table class="bench-table">
@@ -423,28 +594,34 @@ function runBenchmark() {
       </thead>
       <tbody>`;
 
-  for (const r of results) {
-    const isBestTime = r.time === bestTime;
+  for (const result of results) {
+    const isBestOps = result.ops === minOps;
+    const isFastestTime = result.time === minTime;
+    // Normalize against the MAX, otherwise slow algorithms overflow the table.
+    const width = Math.max(2, (result.ops / maxOps) * 100);
     html += `
-      <tr class="${isBestTime ? "best" : ""}">
-        <td>${r.name}</td>
-        <td class="num">${fmt(r.compare)}</td>
-        <td class="num">${fmt(r.swap)}</td>
-        <td class="num">${fmt(r.write)}</td>
-        <td class="num">${fmt(r.ops)}</td>
-        <td>
-          <div class="bench-bar" style="width: ${Math.max(2, (r.ops / bestOps) * 100)}%"></div>
-        </td>
-        <td class="num">${r.time.toFixed(2)}</td>
+      <tr class="${isBestOps ? "best" : ""}">
+        <td>${result.name}</td>
+        <td class="num">${fmt(result.compare)}</td>
+        <td class="num">${fmt(result.swap)}</td>
+        <td class="num">${fmt(result.write)}</td>
+        <td class="num">${fmt(result.ops)}</td>
+        <td><div class="bench-bar" style="width: ${width}%"></div></td>
+        <td class="num">${result.time.toFixed(2)}${
+          isFastestTime ? ' <span class="fastest" title="Tiempo más bajo">⚡</span>' : ""
+        }</td>
       </tr>`;
   }
 
   html += `</tbody></table></div>
-    <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0.6rem;">
-      Datos: ${fmt(size)} elementos aleatorios · la fila resaltada es la más rápida.
-      Orden teórico de operaciones: O(n²) para Bubble/Selection/Insertion, O(n log n) para Merge/Quick/Heap.
+    <p class="bench-note">
+      Datos: ${fmt(input.length)} elementos · patrón: ${patternLabel}${editedNote}.
+      La fila resaltada tiene el menor número de operaciones (métrica determinista).
+      El tiempo es la mediana de varias ejecuciones y solo es orientativo.
+      Orden teórico: O(n²) para Bubble/Selection/Insertion, O(n log n) para Merge/Quick/Heap.
     </p>`;
 
+  lastBenchmark = results;
   $("benchResults").innerHTML = html;
 }
 
@@ -452,44 +629,106 @@ function runBenchmark() {
 
 function init() {
   for (const name of Object.keys(ALGORITHMS)) {
-    const opt = document.createElement("option");
-    opt.value = name;
-    opt.textContent = name;
-    algoSelect.appendChild(opt);
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    algoSelect.appendChild(option);
   }
+
+  $("sizeVal").textContent = sizeSlider.value;
+  $("speedVal").textContent = speedSlider.value;
 
   let regenTimer = null;
 
-  // Tamaño: regenera el array en vivo (con un pequeño debounce)
+  // Size: regenerate the array live with a small debounce.
   sizeSlider.addEventListener("input", () => {
     $("sizeVal").textContent = sizeSlider.value;
     clearTimeout(regenTimer);
     regenTimer = setTimeout(reset, 120);
   });
 
-  // Velocidad: se aplica al instante, incluso durante la reproducción
+  // Speed: apply instantly, even while playing.
   speedSlider.addEventListener("input", () => {
     $("speedVal").textContent = speedSlider.value;
-    if (timer) {
-      stop();
-      play();
-    }
+    restartTimer();
   });
 
   $("btnGen").addEventListener("click", reset);
   $("btnPlay").addEventListener("click", play);
+  $("btnBack").addEventListener("click", prevFrame);
   $("btnStep").addEventListener("click", () => {
-    if (idx >= frames.length) reset();
+    stop();
+    if (idx >= frames.length - 1) seek(0);
     nextFrame();
   });
   $("btnReset").addEventListener("click", reset);
   $("btnBench").addEventListener("click", runBenchmark);
 
-  // Cambiar algoritmo o patrón regenera la animación
+  if (timeline) {
+    timeline.addEventListener("input", () => {
+      stop();
+      seek(Number(timeline.value));
+    });
+  }
+
+  // Changing algorithm or pattern regenerates the animation.
   algoSelect.addEventListener("change", reset);
   patternSelect.addEventListener("change", reset);
+
+  // Keyboard shortcuts (ignored while typing in a control).
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag)) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      play();
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      stop();
+      nextFrame();
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      prevFrame();
+    } else if (e.code === "Home") {
+      e.preventDefault();
+      stop();
+      seek(0);
+    } else if (e.code === "End") {
+      e.preventDefault();
+      stop();
+      seek(frames.length - 1);
+    }
+  });
 
   reset();
 }
 
 document.addEventListener("DOMContentLoaded", init);
+
+/* Public, read-only-ish API for embeds, demos and automated screenshots. */
+if (typeof window !== "undefined") {
+  window.AlgoViz = {
+    seek,
+    play,
+    pause,
+    reset,
+    step: nextFrame,
+    back: prevFrame,
+    benchmark: runBenchmark,
+    get index() {
+      return idx;
+    },
+    get total() {
+      return frames.length;
+    },
+    get array() {
+      return baseArray.slice();
+    },
+    get frames() {
+      return frames;
+    },
+    get benchmarkResults() {
+      return lastBenchmark;
+    },
+  };
+}

@@ -4,7 +4,7 @@
 
 **Mira pensar a los algoritmos de ordenamiento.**
 
-Avanza y retrocede paso a paso, mueve la línea de tiempo, arrastra barras para cambiar la entrada y compara todos los algoritmos sobre los mismos datos. Cero dependencias en tiempo de ejecución. Funciona totalmente offline.
+Avanza y retrocede paso a paso, mueve la línea de tiempo, inspecciona el pseudocódigo activo, arrastra barras para cambiar la entrada y compara todos los algoritmos sobre los mismos datos. Cero dependencias en tiempo de ejecución. Instalable y totalmente offline.
 
 [**▶ Demo en vivo**](https://jmarc9901.github.io/algoviz/) · [English](README.md) · [Características](#características) · [Inicio rápido](#inicio-rápido) · [Roadmap](#roadmap)
 
@@ -20,26 +20,44 @@ Avanza y retrocede paso a paso, mueve la línea de tiempo, arrastra barras para 
 
 La mayoría de visualizadores solo muestran barras moviéndose. AlgoViz está pensado para responder preguntas:
 
-- **“¿Qué pasó exactamente en el paso 431?”** Retrocede, mueve la línea de tiempo e inspecciona cada comparación, intercambio y escritura.
-- **“¿Y si este valor fuera distinto?”** Arrastra una barra y el algoritmo se vuelve a ejecutar con la nueva entrada.
+- **“¿Qué pasó exactamente en el paso 431?”** Retrocede, mueve la línea de tiempo e inspecciona la línea de pseudocódigo y las variables (`i`, `j`, `pivot`, `min`, profundidad de recursión…).
+- **“¿Y si este valor fuera distinto?”** Arrastra una barra —o edítala con el teclado— y el algoritmo se vuelve a ejecutar con la nueva entrada.
 - **“¿Qué algoritmo es mejor en este caso?”** Compara todos sobre los _mismos_ datos, incluidos tus cambios manuales.
 - **“¿Por qué Quick Sort va lento con datos ordenados?”** Carga el patrón `Ya ordenados` o `Invertidos` y observa el peor caso.
+- **“¿Puedo compartir este momento exacto?”** Copia una URL con semilla que reproduce el array y el paso actual.
 
-No hace falta compilar nada para usarlo: abre `index.html` y funciona.
+No hace falta compilar nada para usarlo: abre `index.html` y funciona. Instálalo desde el navegador para usarlo como PWA offline.
 
 ## Características
 
 - 🎞️ **Animación precisa** — reproducir, pausar, paso adelante, paso atrás y línea de tiempo.
-- ✏️ **Entrada editable** — arrastra cualquier barra; los frames se reconstruyen al soltar.
+- 🧠 **Pseudocódigo sincronizado + inspector de variables** — cada frame incluye su línea activa y las variables del algoritmo.
+- ✏️ **Entrada editable** — arrastra cualquier barra o edítala con el teclado.
 - 📊 **Benchmark honesto** — comparaciones, intercambios, escrituras y mediana de tiempo sobre los datos actuales.
 - 🎲 **Cinco patrones** — aleatorios, casi ordenados, invertidos, pocos valores y ya ordenados.
+- 🌱 **Estado reproducible y compartible** — `?algo=quick&size=48&pattern=reversed&seed=demo42&step=120` restaura la ejecución exacta.
+- 🌍 **Interfaz EN/ES** — detecta el idioma del navegador, recuerda tu elección y actualiza la URL.
 - 🎚️ **Tamaño y velocidad ajustables** — de 8 a 120 elementos, con cambio de velocidad en vivo.
-- ⌨️ **Atajos de teclado** — `Espacio`, `←`, `→`, `Home`, `End`.
-- 🧩 **API scriptable** — `window.AlgoViz` expone `seek`, `play`, `pause`, `reset` y `benchmark`.
-- 📱 **Responsive y accesible** — diseño móvil, estilos de foco y `prefers-reduced-motion`.
-- 📴 **Offline por diseño** — HTML, CSS y JavaScript puros; sin dependencias ni llamadas de red.
+- ⌨️ **Atajos de teclado** — `Espacio`, `←`, `→`, `Home`, `End`; las flechas editan barras cuando el visualizador tiene foco.
+- ♿ **Accesibilidad** — estado ARIA, semántica de slider en las barras, enlace de salto, foco visible y patrones independientes del color.
+- 📴 **PWA offline** — manifest + service worker; instálala y funciona sin red.
+- 🖼️ **Exportar PNG** — descarga la visualización actual en 2×.
+- 🧩 **API scriptable** — `window.AlgoViz` expone `seek`, `play`, `pause`, `reset`, `benchmark`, `nudgeBar` y `setLanguage`.
+- 📱 **Responsive** — diseño escritorio y móvil, con soporte de `prefers-reduced-motion`.
 
 ## Inicio rápido
+
+### Opción A — abrir directamente
+
+```bash
+git clone https://github.com/jmarc9901/algoviz.git
+cd algoviz
+start index.html      # Windows
+open index.html       # macOS
+xdg-open index.html   # Linux
+```
+
+### Opción B — servidor local
 
 ```bash
 git clone https://github.com/jmarc9901/algoviz.git
@@ -48,20 +66,54 @@ npm install
 npm run dev
 ```
 
-Abre <http://localhost:8000>. También puedes abrir `index.html` directamente.
+Abre <http://localhost:8000>.
 
-> La app no tiene dependencias en runtime. npm solo se usa para lint, formato, tests y el build estático.
+> La app no tiene dependencias en runtime. npm solo se usa para lint, formato, tests y el build estático. El service worker se activa en `localhost` y HTTPS; abrir `index.html` directamente sigue funcionando.
 
 ## Scripts
 
-| Comando                | Qué hace                                  |
-| ---------------------- | ----------------------------------------- |
-| `npm run dev`          | Servidor local en el puerto 8000          |
-| `npm test`             | Tests de algoritmos, timeline y benchmark |
-| `npm run lint`         | ESLint                                    |
-| `npm run format`       | Prettier                                  |
-| `npm run format:check` | Comprueba el formato (usado por CI)       |
-| `npm run build`        | Genera el sitio estático en `dist/`       |
+| Comando                | Qué hace                                                      |
+| ---------------------- | ------------------------------------------------------------- |
+| `npm run dev`          | Servidor local en el puerto 8000                              |
+| `npm test`             | Tests de algoritmos, timeline, URL, i18n, accesibilidad y PWA |
+| `npm run test:watch`   | Re-ejecuta tests al cambiar                                   |
+| `npm run lint`         | ESLint                                                        |
+| `npm run format`       | Prettier                                                      |
+| `npm run format:check` | Comprueba el formato (usado por CI)                           |
+| `npm run build`        | Genera el sitio estático en `dist/`                           |
+
+## Atajos de teclado
+
+| Tecla                          | Acción                                    |
+| ------------------------------ | ----------------------------------------- |
+| `Espacio`                      | Reproducir / pausar                       |
+| `→` / `←`                      | Frame siguiente / anterior                |
+| `Home` / `End`                 | Ir al primer / último frame               |
+| `←` / `→` con una barra activa | Seleccionar la barra anterior / siguiente |
+| `↑` / `↓` con una barra activa | Subir / bajar el valor en 1               |
+| `Shift` + `↑` / `↓`            | Cambiar el valor en 5                     |
+| `PageUp` / `PageDown`          | Cambiar el valor en 10                    |
+
+Los atajos globales se ignoran mientras un control de formulario tiene foco. Cuando una barra tiene foco, las flechas pertenecen al editor de barras.
+
+## Estado compartible
+
+La URL describe la ejecución completa:
+
+```text
+?algo=quick&size=48&pattern=reversed&seed=demo42&speed=60&lang=es&step=120
+```
+
+- `algo` — `bubble`, `selection`, `insertion`, `merge`, `quick` o `heap`.
+- `size` — 8–120.
+- `pattern` — `random`, `nearly`, `reversed`, `few` o `sorted`.
+- `seed` — cualquier cadena de 1–32 caracteres. La misma semilla produce siempre el mismo array.
+- `speed` — 0–100.
+- `lang` — `en` o `es`.
+- `step` — índice de frame opcional.
+- `values` — array opcional separado por puntos; se añade al editar barras para que la URL reproduzca esos cambios exactamente.
+
+Pulsa **Compartir** para copiar la URL actual. Las preferencias también se guardan en `localStorage`.
 
 ## Cómo funciona
 
@@ -74,7 +126,9 @@ Cada algoritmo es un **generador** que produce frames inmutables:
   swap: [i, j] | null,
   write: number[] | null,
   pivot: number | null,
-  sorted: number[]
+  sorted: number[],
+  line: number | null,  // línea activa de pseudocódigo
+  vars: object | null   // i, j, pivot, min, depth, writes…
 }
 ```
 
@@ -100,17 +154,46 @@ Cada frame es una **permutación válida** de la entrada. Merge Sort confirma ca
 - El tiempo es la **mediana** de varias ejecuciones; es orientativo.
 - La fila resaltada tiene el **menor número de operaciones**; el ⚡ marca el menor tiempo medido.
 
+## Accesibilidad
+
+- La región de estado usa `role="status"` / `aria-live="polite"` y solo anuncia cambios relevantes.
+- Cada barra es un slider con `aria-valuenow`, `aria-valuemin`, `aria-valuemax` y texto legible.
+- Enfoca una barra y usa `←`/`→` para moverte, `↑`/`↓` para editar, `Shift` para ±5 y `PageUp`/`PageDown` para ±10.
+- Los estados resaltados usan color y un patrón distinto, así que se distinguen en escala de grises y con daltonismo.
+- Incluye enlace de salto, foco visible y soporte de `prefers-reduced-motion`.
+
+## Instalar como app
+
+Con HTTPS (o `localhost`), AlgoViz registra un service worker y se puede instalar:
+
+- **Chrome/Edge:** icono de instalación en la barra de direcciones o botón **Instalar**.
+- **Android:** “Añadir a pantalla de inicio”.
+- **iOS Safari:** Compartir → “Añadir a pantalla de inicio”.
+
+El shell de la app queda cacheado para uso offline; las actualizaciones se descargan en segundo plano y se aplican en la siguiente carga.
+
 ## Estructura
 
 ```
 algoviz/
-├── index.html
-├── styles.css
-├── app.js                  # algoritmos, animación, benchmark y API
-├── demo.gif
-├── screenshot.png
+├── index.html              # UI y metadatos
+├── styles.css              # tema oscuro, responsive y patrones
+├── app.js                  # algoritmos, animación, i18n, URL y benchmark
+├── sw.js                   # service worker offline
+├── manifest.webmanifest    # manifest PWA
+├── favicon.svg             # icono vectorial
+├── icon-192.png            # icono PWA
+├── icon-512.png            # icono PWA
+├── demo.gif                # animación del README
+├── screenshot.png          # captura de escritorio
+├── screenshot-mobile.png   # captura móvil
 ├── tests/
+│   ├── algoviz.test.mjs    # algoritmos, frames, URL, i18n, accesibilidad
+│   ├── pwa.test.mjs        # manifest y assets del service worker
+│   └── dom-stub.mjs        # DOM mínimo para ejecutar app.js en Node
 ├── scripts/
+│   ├── build.mjs           # copia los archivos estáticos a dist/
+│   └── serve.mjs           # servidor de desarrollo sin dependencias
 └── .github/workflows/      # CI + despliegue a GitHub Pages
 ```
 
@@ -121,13 +204,17 @@ algoviz/
 - [x] Drag estable con actualización in-place del DOM
 - [x] Tests, lint, formato y CI
 - [x] Despliegue automático a GitHub Pages
+- [x] Interfaz EN/ES con detección y selector de idioma
+- [x] Estado por URL con semilla y enlaces compartibles
+- [x] Preferencias en `localStorage`
+- [x] Accesibilidad y edición de barras con teclado
+- [x] Manifest, service worker e instalación PWA
+- [x] Pseudocódigo sincronizado e inspector de variables
+- [x] Exportación PNG
 - [ ] Modo carrera entre algoritmos
 - [ ] Laboratorio Big-O con curvas empíricas
-- [ ] Pseudocódigo sincronizado, punteros e inspector de variables
-- [ ] Interfaz EN/ES con selector de idioma
-- [ ] Sonificación
-- [ ] PWA instalable + service worker
 - [ ] Renderer canvas para 1.000+ elementos
+- [ ] Exportación GIF de la ejecución actual
 - [ ] Widget embebible para blogs y aulas
 
 ## Contribuir

@@ -11,9 +11,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Racing mode with multiple algorithms side by side.
 - Big-O Lab with empirical complexity curves.
-- Synchronized pseudocode and variable inspector.
-- English/Spanish UI toggle.
-- Sonification and PWA support.
+- Canvas renderer for 1,000+ elements.
+- GIF export of the current run.
+- Sonification.
+
+## [1.1.0] — 2026-12-07
+
+### Added
+
+- English/Spanish UI with browser-language detection, a header toggle and localized metadata.
+- Seeded data generation and shareable URL state (`algo`, `size`, `speed`, `pattern`, `seed`, `lang`, `step`).
+- Share button with clipboard support and a graceful prompt fallback.
+- Optional `values` URL parameter so manually edited arrays are reproduced exactly by a shared link.
+- `localStorage` preferences for language, algorithm, size, speed, pattern, seed and code-panel visibility.
+- Synchronized pseudocode panel with the active line highlighted for every frame.
+- Variable inspector showing `i`, `j`, `pivot`, `min`, `lo`, `hi`, `mid`, `depth`, `writes` and related state.
+- Per-bar keyboard editing with slider semantics, roving tab focus and `Shift`/`Page` modifiers.
+- ARIA live status, skip link, accessible names for bars and `aria-describedby` visualization summary.
+- Color-independent highlight patterns for comparing, swapping, writing, pivot and sorted states.
+- PWA manifest, 192/512 icons, service worker with offline app shell and install button.
+- PNG export of the current visualization at 2× resolution.
+- PWA asset tests and expanded coverage for URL state, seeded arrays, i18n, pseudocode and keyboard editing.
+- Canonical English documentation plus the updated Spanish README.
+
+### Changed
+
+- Switching algorithms now keeps the same input array so runs are directly comparable.
+- The app detects `navigator.language` on first visit and uses English as the global default.
+- Changing size or pattern generates a new seed; reset and Generate also create a fresh seed.
+- The benchmark table is re-rendered in the active language without rerunning timings.
+- The build now includes the service worker, manifest and PWA icons.
+- `package.json` and the service-worker cache version were bumped to `1.1.0`.
+- Screenshots were regenerated at true 1280×900 and 390×844 with the new UI.
+
+### Fixed
+
+- Missing `hint` translation that rendered the raw key in the visualization hint.
+- Language changes not updating bar accessible text or already-rendered benchmark results.
+- URL state not preserving the current frame when sharing.
+- Keyboard bar navigation conflicting with global timeline shortcuts.
+- `aria-live` noise from updating the visualization description on every frame.
+- Lighthouse accessibility issues: primary button contrast, an invalid empty `<dl>` child and a language-button accessible-name mismatch.
 
 ## [1.0.0] — 2026-12-06
 

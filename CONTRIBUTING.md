@@ -49,28 +49,49 @@ Good first issues are labelled [`good first issue`](https://github.com/jmarc9901
 
      // ... algorithm ...
 
-     yield makeFrame(arr, { compare: [i, j] });
-     yield makeFrame(arr, { swap: [i, j] });
-     yield makeFrame(arr, { sorted: allIdx(arr.length) });
+     yield makeFrame(arr, {
+       compare: [i, j],
+       line: 3,
+       vars: { i, j },
+     });
+     yield makeFrame(arr, {
+       swap: [i, j],
+       line: 4,
+       vars: { i, j },
+     });
+     yield makeFrame(arr, { sorted: allIdx(arr.length), line: 8 });
    }
    ```
 
-2. Register it in the `ALGORITHMS` map:
+2. Add an entry to `ALGORITHM_DEFS` with a stable URL id, a display name, the pseudocode lines and the generator:
 
    ```js
-   const ALGORITHMS = {
-     // ...
-     "My Sort": mySort,
-   };
+   {
+     id: "my-sort",
+     name: "My Sort",
+     pseudocode: [
+       "for i ← 0 to n−2",
+       "  for j ← i+1 to n−1",
+       "    compare a[i], a[j]",
+       "    if a[j] < a[i] then swap",
+       "return a",
+     ],
+     gen: mySort,
+   }
    ```
+
+   The `id` is used in shareable URLs; keep it lowercase and stable. The `line` values in frames are zero-based indices into `pseudocode`.
 
 3. Run `npm test`. The property tests iterate over every entry in `ALGORITHMS` and check that:
    - every frame is a permutation of the input;
    - every highlighted index is valid;
+   - every `line` points inside that algorithm's pseudocode;
    - the final frame is sorted;
    - the algorithm emits at least one frame.
 
 4. If your algorithm has a special case worth documenting, add a focused test in `tests/algoviz.test.mjs`.
+
+5. Update the algorithm table in both `README.md` and `README.es.md`.
 
 ### Frame contract
 
@@ -81,15 +102,19 @@ Good first issues are labelled [`good first issue`](https://github.com/jmarc9901
   swap: [i, j] | null,
   write: number[] | null,
   pivot: number | null,
-  sorted: number[]
+  sorted: number[],
+  line: number | null,  // zero-based active pseudocode line
+  vars: object | null   // i, j, pivot, min, depth, writes…
 }
 ```
 
 Rules:
 
-- **Never mutate a frame after yielding it.** `makeFrame` copies the array.
+- **Never mutate a frame after yielding it.** `makeFrame` copies the array and the `vars` object.
 - **Every frame must be a valid permutation** of the input. If your algorithm temporarily removes an element (e.g. classic insertion sort), model it with swaps or emit a single atomic commit frame.
 - **`write` is an array of indices.** Counters add `write.length` writes, so a block commit frame can highlight a whole range.
+- **`line` must be `null` or a valid index into the algorithm's pseudocode.** Keep it in sync when you edit the pseudocode.
+- **`vars` values should be primitives** (numbers, strings, booleans) so the inspector can render them directly.
 - **The final frame must mark every index as sorted.**
 
 ## Commit and PR style

@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "AlgoViz — Sorting Algorithm Visualizer",
+  "short_name": "AlgoViz",
+  "description": "Interactive step-by-step sorting algorithm visualizer with benchmark, pseudocode, manual bar editing and offline support.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "categories": ["education", "utilities"],
+  "background_color": "#0f1220",
+  "theme_color": "#0f1220",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

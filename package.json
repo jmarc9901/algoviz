@@ -1,9 +1,9 @@
 {
   "name": "algoviz",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Interactive step-by-step sorting algorithm visualizer with a built-in benchmark. Zero runtime dependencies.",
+  "description": "Step-by-step sorting algorithm visualizer with synchronized pseudocode, variable inspector, benchmark and offline PWA support. Zero runtime dependencies.",
   "homepage": "https://jmarc9901.github.io/algoviz/",
   "repository": {
     "type": "git",

@@ -1,23 +1,30 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AlgoViz — Visualizador de Algoritmos de Ordenamiento</title>
+    <title>AlgoViz — Sorting Algorithm Visualizer</title>
     <meta
+      id="metaDesc"
       name="description"
-      content="AlgoViz: visualizador interactivo paso a paso de algoritmos de ordenamiento con benchmark, edición manual de barras y cero dependencias."
+      content="AlgoViz: interactive step-by-step sorting algorithm visualizer with benchmark, manual bar editing, pseudocode and zero dependencies."
     />
     <meta name="theme-color" content="#0f1220" />
     <meta name="color-scheme" content="dark" />
+    <meta name="application-name" content="AlgoViz" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="AlgoViz" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="canonical" href="https://jmarc9901.github.io/algoviz/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="AlgoViz — Sorting Algorithm Visualizer" />
     <meta
       property="og:description"
-      content="Step through sorting algorithms, edit the input by dragging, and benchmark them on the same data. Zero dependencies, fully offline."
+      content="Step through sorting algorithms, edit the input by dragging, inspect pseudocode and benchmark them on the same data. Zero dependencies, fully offline."
     />
     <meta property="og:url" content="https://jmarc9901.github.io/algoviz/" />
     <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
@@ -25,17 +32,22 @@
     <meta name="twitter:title" content="AlgoViz — Sorting Algorithm Visualizer" />
     <meta
       name="twitter:description"
-      content="Step through sorting algorithms, edit the input by dragging, and benchmark them on the same data. Zero dependencies, fully offline."
+      content="Step through sorting algorithms, edit the input by dragging, inspect pseudocode and benchmark them on the same data. Zero dependencies, fully offline."
     />
     <meta name="twitter:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
 
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <a class="skip-link" href="#viz" data-i18n="skip">Skip to visualization</a>
+
     <header>
+      <button id="btnLang" class="lang-btn" type="button" aria-label="Switch language (ES)">
+        ES
+      </button>
       <h1>⚡ AlgoViz</h1>
-      <p class="subtitle">
-        Visualizador paso a paso de algoritmos de ordenamiento · 100&nbsp;% offline
+      <p class="subtitle" data-i18n="subtitle">
+        Step-by-step sorting algorithm visualizer · 100% offline
       </p>
     </header>
 
@@ -43,61 +55,85 @@
       <!-- Controls -->
       <section class="controls card">
         <label>
-          Algoritmo
+          <span data-i18n="algorithm">Algorithm</span>
           <select id="algo"></select>
         </label>
         <label>
-          Tamaño <span id="sizeVal">40</span>
+          <span><span data-i18n="size">Size</span> <span id="sizeVal">40</span></span>
           <input type="range" id="size" min="8" max="120" value="40" />
         </label>
         <label>
-          Velocidad <span id="speedVal">60</span>
+          <span><span data-i18n="speed">Speed</span> <span id="speedVal">60</span></span>
           <input type="range" id="speed" min="0" max="100" value="60" />
         </label>
         <label>
-          Datos
-          <select id="pattern">
-            <option value="random">Aleatorios</option>
-            <option value="nearly">Casi ordenados</option>
-            <option value="reversed">Invertidos</option>
-            <option value="few">Pocos valores</option>
-            <option value="sorted">Ya ordenados</option>
-          </select>
+          <span data-i18n="data">Data</span>
+          <select id="pattern"></select>
         </label>
         <div class="buttons">
-          <button id="btnGen" class="primary">Generar</button>
-          <button id="btnPlay">▶ Reproducir</button>
-          <button id="btnBack" title="Paso atrás">◀ Atrás</button>
-          <button id="btnStep">Paso a paso</button>
-          <button id="btnReset">Reiniciar</button>
+          <button id="btnGen" class="primary" type="button" data-i18n="generate">Generate</button>
+          <button id="btnPlay" type="button" title="Play or pause" data-i18n-title="tooltip.play">
+            ▶ Play
+          </button>
+          <button
+            id="btnBack"
+            type="button"
+            title="Previous frame"
+            data-i18n="back"
+            data-i18n-title="tooltip.back"
+          >
+            ◀ Back
+          </button>
+          <button
+            id="btnStep"
+            type="button"
+            title="Next frame"
+            data-i18n="stepButton"
+            data-i18n-title="tooltip.step"
+          >
+            Step
+          </button>
+          <button id="btnReset" type="button" data-i18n="reset">Reset</button>
         </div>
       </section>
 
       <!-- Statistics -->
       <section class="stats card">
         <div class="stat">
-          <span class="stat-label">Comparaciones</span
+          <span class="stat-label" data-i18n="stat.comparisons">Comparisons</span
           ><span id="statCmp" class="stat-value">0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">Intercambios</span
+          <span class="stat-label" data-i18n="stat.swaps">Swaps</span
           ><span id="statSwap" class="stat-value">0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">Escrituras</span><span id="statWrite" class="stat-value">0</span>
+          <span class="stat-label" data-i18n="stat.writes">Writes</span
+          ><span id="statWrite" class="stat-value">0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">Paso</span><span id="statStep" class="stat-value">0 / 0</span>
+          <span class="stat-label" data-i18n="stat.step">Step</span
+          ><span id="statStep" class="stat-value">0 / 0</span>
         </div>
         <div class="stat">
-          <span class="stat-label">Estado</span><span id="statState" class="stat-value">listo</span>
+          <span class="stat-label" data-i18n="stat.state">State</span
+          ><span
+            id="statState"
+            class="stat-value"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            >ready</span
+          >
         </div>
         <div class="legend">
-          <span><i class="dot dot-compare"></i>comparando</span>
-          <span><i class="dot dot-swap"></i>intercambio</span>
-          <span><i class="dot dot-write"></i>escritura</span>
-          <span><i class="dot dot-pivot"></i>pivote</span>
-          <span><i class="dot dot-sorted"></i>ordenado</span>
+          <span
+            ><i class="dot dot-compare"></i><span data-i18n="legend.compare">comparing</span></span
+          >
+          <span><i class="dot dot-swap"></i><span data-i18n="legend.swap">swap</span></span>
+          <span><i class="dot dot-write"></i><span data-i18n="legend.write">write</span></span>
+          <span><i class="dot dot-pivot"></i><span data-i18n="legend.pivot">pivot</span></span>
+          <span><i class="dot dot-sorted"></i><span data-i18n="legend.sorted">sorted</span></span>
         </div>
         <div class="timeline-wrap">
           <input
@@ -107,7 +143,8 @@
             max="0"
             value="0"
             step="1"
-            aria-label="Progreso de la animación"
+            aria-label="Animation progress"
+            data-i18n-aria="timeline"
           />
           <span id="timelineVal" class="timeline-val">0 / 0</span>
         </div>
@@ -117,30 +154,66 @@
       <section
         class="viz card"
         id="viz"
-        role="img"
-        tabindex="0"
-        aria-label="Barras del array"
+        role="group"
+        tabindex="-1"
+        aria-label="Array bars"
+        aria-describedby="vizDesc"
+        data-i18n-aria="viz.label"
       ></section>
-      <p class="viz-hint">
-        💡 Arrastra cualquier barra hacia arriba o hacia abajo para editar su valor.
+      <p id="vizDesc" class="sr-only"></p>
+      <p class="viz-hint" data-i18n="hint">
+        💡 Drag any bar up or down to edit its value. With the visualization focused, use ←/→ to
+        pick a bar and ↑/↓ to change it.
       </p>
+      <div class="viz-actions">
+        <button id="btnShare" class="ghost" type="button" data-i18n="share">🔗 Share</button>
+        <button id="btnExport" class="ghost" type="button" data-i18n="exportPng">⬇ PNG</button>
+        <button id="btnInstall" class="ghost" type="button" hidden data-i18n="install">
+          ⬇ Install
+        </button>
+        <label class="check">
+          <input type="checkbox" id="toggleCode" checked />
+          <span data-i18n="showCode">Code &amp; variables</span>
+        </label>
+      </div>
+
+      <!-- Pseudocode + variables -->
+      <section class="code card" id="codePanel">
+        <div class="code-head">
+          <h2 data-i18n="pseudocode">Pseudocode</h2>
+          <span id="codeAlgo" class="code-algo"></span>
+        </div>
+        <div class="code-grid">
+          <ol class="pseudocode" id="pseudocode"></ol>
+          <div class="vars-panel">
+            <h3 data-i18n="variables">Variables</h3>
+            <dl id="vars" class="vars"></dl>
+          </div>
+        </div>
+      </section>
 
       <!-- Benchmark -->
       <section class="benchmark card">
         <div class="bench-head">
-          <h2>📊 Benchmark</h2>
-          <p>Ejecuta todos los algoritmos sobre los mismos datos y compara operaciones y tiempo.</p>
+          <h2 data-i18n="bench.title">📊 Benchmark</h2>
+          <p data-i18n="bench.intro">
+            Run every algorithm on the same data and compare operations and time.
+          </p>
         </div>
-        <button id="btnBench" class="primary">Comparar algoritmos</button>
+        <button id="btnBench" class="primary" type="button" data-i18n="bench.compare">
+          Compare algorithms
+        </button>
         <div id="benchResults"></div>
       </section>
     </main>
 
     <footer>
-      <p>AlgoViz · implementado en JavaScript puro, sin dependencias ni conexión a internet.</p>
+      <p data-i18n="footer">
+        AlgoViz · built with vanilla JavaScript, no dependencies and no network connection.
+      </p>
     </footer>
 
-    <noscript>AlgoViz necesita JavaScript para animar los algoritmos.</noscript>
+    <noscript>AlgoViz needs JavaScript to animate the algorithms.</noscript>
 
     <script src="app.js"></script>
   </body>

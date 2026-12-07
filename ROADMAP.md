@@ -15,23 +15,25 @@ Priorities are based on **impact × effort** and on what is defensible against t
 - [x] English README with a real demo GIF.
 - [x] Community files and issue templates.
 
-## Phase 1 — Product quality
+## Phase 1 — Product quality ✅ (v1.1.0)
 
-- [ ] English/Spanish UI with a language toggle.
-- [ ] URL state with a seeded RNG (`?algo=quick&size=60&pattern=reversed&seed=42`).
-- [ ] Persist preferences in `localStorage`.
-- [ ] Full accessibility pass: ARIA live status, keyboard bar editing, color-independent encoding.
-- [ ] PWA manifest and service worker for true offline use.
-- [ ] Synchronized pseudocode with the active line highlighted.
-- [ ] Pointer and variable inspector (`i`, `j`, `pivot`, `min`, `key`, recursion stack).
-- [ ] Canvas renderer for 1,000+ elements.
-- [ ] Export the current run as PNG/GIF.
+- [x] English/Spanish UI with browser-language detection and a toggle.
+- [x] URL state with a seeded RNG (`?algo=quick&size=60&pattern=reversed&seed=42`).
+- [x] Share button and current-step links.
+- [x] Persist preferences in `localStorage`.
+- [x] Accessibility pass: ARIA live status, keyboard bar editing, skip link, color-independent encoding.
+- [x] PWA manifest, install flow and service worker for true offline use.
+- [x] Synchronized pseudocode with the active line highlighted.
+- [x] Pointer and variable inspector (`i`, `j`, `pivot`, `min`, recursion depth, writes).
+- [x] Export the current visualization as PNG.
 
 ## Phase 2 — The differentiator
 
 - [ ] **Racing mode**: multiple algorithms in parallel lanes with a live leaderboard.
 - [ ] **Big-O Lab**: empirical curves on a log-log scale, multiple sizes, fitted exponents, theoretical overlay.
 - [ ] Multi-size, multi-pattern benchmark with confidence intervals.
+- [ ] **Canvas renderer for 1,000+ elements** with lazy/streaming frames and a simplified transport.
+- [ ] GIF export of the current run without adding a runtime encoder dependency.
 - [ ] Sonification: map values to pitch, with a mute toggle.
 - [ ] Shareable “challenge” links and a small quiz mode.
 

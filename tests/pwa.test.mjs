@@ -35,6 +35,8 @@ test("service worker precaches the complete app shell", () => {
   }
   assert.match(source, /self\.skipWaiting\(\)/);
   assert.match(source, /request\.mode === "navigate"/);
+  const { version } = JSON.parse(readFileSync(file("package.json"), "utf8"));
+  assert.match(source, new RegExp(`algoviz-v${version.replaceAll(".", "\\.")}`));
 });
 
 test("index.html connects the manifest, icons and app script", () => {
@@ -42,4 +44,27 @@ test("index.html connects the manifest, icons and app script", () => {
   assert.match(html, /rel="manifest" href="manifest\.webmanifest"/);
   assert.match(html, /rel="apple-touch-icon" href="icon-192\.png"/);
   assert.match(html, /<script src="app\.js"><\/script>/);
+});
+
+test("index.html wires the phase 2 labs and export tools", () => {
+  const html = readFileSync(file("index.html"), "utf8");
+  for (const id of [
+    "btnGif",
+    "btnRace",
+    "raceDialog",
+    "raceLanes",
+    "btnLab",
+    "labDialog",
+    "labCanvas",
+    "labResults",
+    "btnCanvasLab",
+    "canvasDialog",
+    "largeCanvas",
+    "btnChallenge",
+    "challengeDialog",
+    "challengeViz",
+    "btnSound",
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `index.html is missing #${id}`);
+  }
 });

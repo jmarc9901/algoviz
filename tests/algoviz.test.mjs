@@ -27,6 +27,11 @@ const PROBE = `;globalThis.__test = {
   nudgeBar,
   setLanguage,
   buildShareUrl,
+  prepareRace,
+  computeBigO,
+  createChallenge,
+  encodeGif: encodeGifFromIndexed,
+  toggleSound,
   t,
   get frames() { return frames; },
   get baseArray() { return baseArray.slice(); },
@@ -39,6 +44,7 @@ const PROBE = `;globalThis.__test = {
   get lang() { return state.lang; },
   get seed() { return state.seed; },
   get stateKey() { return state.stateKey; },
+  get sound() { return state.sound; },
   get prefsRaw() { return localStorage.getItem(PREFS_KEY); },
   get documentLang() { return document.documentElement.lang; },
   get search() { return location.search; },
@@ -419,4 +425,104 @@ test("keyboard shortcuts step through frames", () => {
     target: { tagName: "DIV", closest: () => ({}) },
   });
   assert.equal(app.index, 0);
+});
+
+test("racing mode prepares six fair lanes with sorted final frames", () => {
+  const app = freshApp();
+  const race = app.prepareRace(app.baseArray);
+
+  assert.equal(race.lanes.length, 6);
+  assert.ok(race.opStep >= 1);
+  assert.deepEqual([...race.lanes.map((lane) => lane.id)].sort(), [
+    "bubble",
+    "heap",
+    "insertion",
+    "merge",
+    "quick",
+    "selection",
+  ]);
+
+  for (const lane of race.lanes) {
+    assert.ok(lane.total > 0, `${lane.name} produced no frames`);
+    assert.ok(lane.final, `${lane.name} has no final frame`);
+    assert.ok(isSorted(lane.final.arr), `${lane.name} did not finish sorted`);
+    assert.equal(lane.ops, lane.compare + lane.swap + lane.write);
+  }
+});
+
+test("Big-O Lab fits empirical growth and computes timing confidence intervals", () => {
+  const app = freshApp();
+  const lab = app.computeBigO([16, 32, 64], "random", "ops");
+
+  assert.deepEqual([...lab.sizes], [16, 32, 64]);
+  assert.equal(lab.results.length, 6);
+  for (const result of lab.results) {
+    assert.equal(result.points.length, 3);
+    assert.ok(Number.isFinite(result.fit.exponent));
+    assert.ok(result.fit.r2 >= 0 && result.fit.r2 <= 1);
+    assert.match(result.theory, /^O\(/);
+  }
+  const bubble = lab.results.find((result) => result.id === "bubble");
+  const merge = lab.results.find((result) => result.id === "merge");
+  assert.ok(bubble.fit.exponent > 1.5, `unexpected bubble exponent ${bubble.fit.exponent}`);
+  assert.ok(merge.fit.exponent > 0.5, `unexpected merge exponent ${merge.fit.exponent}`);
+
+  const timed = app.computeBigO([16, 32], "random", "time");
+  for (const result of timed.results) {
+    for (const point of result.points) {
+      assert.ok(point.time > 0);
+      assert.ok(point.ci >= 0);
+    }
+  }
+});
+
+test("challenge mode is seeded and reproducible", () => {
+  const app = freshApp();
+  const first = app.createChallenge({
+    algoId: "quick",
+    seed: "challenge1",
+    size: 24,
+    pattern: "reversed",
+  });
+  assert.equal(first.def.id, "quick");
+  assert.equal(first.size, 24);
+  assert.equal(first.array.length, 24);
+  assert.equal(first.frames[0].arr.length, 24);
+  assert.ok(isSorted(first.frames[first.frames.length - 1].arr));
+
+  const a = app.createChallenge({ seed: "same-seed" });
+  const b = app.createChallenge({ seed: "same-seed" });
+  assert.equal(a.def.id, b.def.id);
+  assert.deepEqual([...a.array], [...b.array]);
+});
+
+test("GIF encoder writes a valid GIF89a container", () => {
+  const app = freshApp();
+  const first = new Uint8Array([0, 1, 1, 0]);
+  const second = new Uint8Array([1, 1, 0, 0]);
+  const bytes = app.encodeGif([first, second], 2, 2, 10);
+
+  assert.equal(String.fromCharCode(...bytes.slice(0, 6)), "GIF89a");
+  assert.equal(bytes[bytes.length - 1], 0x3b);
+  assert.ok(bytes.length > 80);
+});
+
+test("sound toggle updates state, button semantics and preferences", () => {
+  const app = freshApp();
+  assert.equal(app.sound, false);
+  app.toggleSound();
+  assert.equal(app.sound, true);
+  assert.equal(getEl("btnSound")._attributes["aria-pressed"], "true");
+  assert.match(getEl("btnSound").textContent, /Sound/);
+  assert.equal(JSON.parse(app.prefsRaw).sound, true);
+
+  app.toggleSound();
+  assert.equal(app.sound, false);
+  assert.equal(getEl("btnSound")._attributes["aria-pressed"], "false");
+  assert.equal(JSON.parse(app.prefsRaw).sound, false);
+
+  const restored = freshApp({ prefs: { sound: true } });
+  assert.equal(restored.sound, true);
+  assert.equal(getEl("btnSound")._attributes["aria-pressed"], "true");
+  assert.match(getEl("btnSound").textContent, /Sound/);
 });

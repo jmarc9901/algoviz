@@ -329,6 +329,38 @@ const ALGORITHMS = Object.fromEntries(ALGORITHM_DEFS.map((def) => [def.name, def
 const ALGO_BY_ID = Object.fromEntries(ALGORITHM_DEFS.map((def) => [def.id, def]));
 const ALGO_BY_NAME = Object.fromEntries(ALGORITHM_DEFS.map((def) => [def.name, def]));
 const PATTERN_KEYS = ["random", "nearly", "reversed", "few", "sorted"];
+const ALGORITHM_COMPLEXITY = {
+  bubble: "O(n²)",
+  selection: "O(n²)",
+  insertion: "O(n²)",
+  merge: "O(n log n)",
+  quick: "O(n log n)",
+  heap: "O(n log n)",
+};
+const LAB_SIZES = [32, 64, 128, 256];
+const LARGE_SIZES = [500, 1000, 2000];
+const LARGE_MAX_VALUE = 100;
+const GIF_PALETTE = [
+  [15, 18, 32], // background
+  [56, 189, 248], // bar
+  [244, 63, 94], // compare
+  [245, 158, 11], // swap
+  [234, 179, 8], // write
+  [192, 132, 252], // pivot
+  [34, 197, 94], // sorted
+  [232, 234, 246], // text
+];
+const GIF_COLOR_KEY = new Map(GIF_PALETTE.map(([r, g, b], index) => [`${r},${g},${b}`, index]));
+const FRAME_COLORS = {
+  background: "#0f1220",
+  bar: "#38bdf8",
+  compare: "#f43f5e",
+  swap: "#f59e0b",
+  write: "#eab308",
+  pivot: "#c084fc",
+  sorted: "#22c55e",
+  text: "#e8eaf6",
+};
 
 /* --------------------------------- i18n ---------------------------------- */
 
@@ -336,7 +368,7 @@ const I18N = {
   en: {
     appTitle: "AlgoViz — Sorting Algorithm Visualizer",
     metaDescription:
-      "AlgoViz: interactive step-by-step sorting algorithm visualizer with benchmark, manual bar editing, pseudocode and zero dependencies.",
+      "AlgoViz: interactive sorting visualizer with race mode, Big-O lab, 1,000+ element canvas, GIF export, pseudocode and zero dependencies.",
     subtitle: "Step-by-step sorting algorithm visualizer · 100% offline",
     algorithm: "Algorithm",
     size: "Size",
@@ -409,11 +441,81 @@ const I18N = {
     "tooltip.back": "Previous frame",
     "tooltip.play": "Play or pause",
     "tooltip.step": "Next frame",
+    close: "Close",
+    exportGif: "🎞 GIF",
+    soundOn: "🔊 Sound",
+    soundOff: "🔇 Sound",
+    "race.open": "🏁 Race",
+    "race.title": "🏁 Race mode",
+    "race.intro":
+      "Run all six algorithms on the same array. Each lane advances by the same number of operations, so the algorithm that needs fewer operations crosses the finish line sooner.",
+    "race.start": "Start race",
+    "race.again": "Race again",
+    "race.ready": "Ready.",
+    "race.running": "Racing…",
+    "race.done": "Race finished.",
+    "race.winner": "Winner: {name}",
+    "race.opsUnit": "ops",
+    "race.laneOps": "{ops} ops · {compare} comparisons · {swap} swaps",
+    "lab.open": "📈 Big-O Lab",
+    "lab.title": "📈 Big-O Lab",
+    "lab.intro":
+      "Measure the same algorithms at several input sizes and fit their empirical growth on a log-log chart. The dashed lines are reference curves, not measurements.",
+    "lab.pattern": "Pattern",
+    "lab.metric": "Metric",
+    "lab.metricOps": "Operations",
+    "lab.metricTime": "Time (median ± 95% CI)",
+    "lab.run": "Run lab",
+    "lab.calculating": "Measuring…",
+    "lab.done": "Lab complete.",
+    "lab.chartLabel": "Log-log complexity chart",
+    "lab.axisN": "Input size (n)",
+    "lab.axisOps": "Operations",
+    "lab.axisTime": "Time (ms)",
+    "lab.thAlgorithm": "Algorithm",
+    "lab.thExponent": "Fitted exponent",
+    "lab.thFit": "R²",
+    "lab.thTheory": "Theory",
+    "lab.thValue": "Value at n={n}",
+    "lab.thCi": "± {ci}",
+    "lab.reference": "reference",
+    "lab.quadratic": "n²",
+    "lab.linearithmic": "n log n",
+    "lab.note":
+      "Sizes: {sizes} · pattern: {pattern}. The exponent is the slope of log(value) versus log(n); a value near 2 suggests quadratic growth and near 1 suggests linearithmic growth.",
+    "canvas.open": "⚡ 1,000+",
+    "canvas.title": "⚡ 1,000+ elements",
+    "canvas.intro":
+      "A streaming canvas renderer for large arrays. Frames are generated lazily instead of being stored, so the timeline is replaced by a simplified play/pause transport.",
+    "canvas.start": "Start",
+    "canvas.pause": "Pause",
+    "canvas.reset": "Reset",
+    "canvas.frames": "Frames",
+    "canvas.comparisons": "Comparisons",
+    "canvas.swaps": "Swaps",
+    "canvas.writes": "Writes",
+    "canvas.state": "State",
+    "canvas.ready": "ready",
+    "canvas.running": "streaming…",
+    "canvas.sorted": "✓ sorted",
+    "canvas.stopped": "paused",
+    "canvas.chartLabel": "Large array visualization",
+    "canvas.note":
+      "Streaming mode: {size} elements · pattern: {pattern}. Timeline seeking is disabled; the run is generated lazily.",
+    "challenge.open": "🎯 Challenge",
+    "challenge.title": "🎯 Which algorithm is this?",
+    "challenge.intro":
+      "Watch the animation and guess the algorithm. Then share the challenge with a friend.",
+    "challenge.again": "New challenge",
+    "challenge.share": "Share challenge",
+    "challenge.correct": "Correct! It is {name}.",
+    "challenge.wrong": "Not quite. It is {name}.",
+    "challenge.shareCopied": "Challenge link copied!",
   },
   es: {
     appTitle: "AlgoViz — Visualizador de Algoritmos de Ordenamiento",
     metaDescription:
-      "AlgoViz: visualizador interactivo paso a paso de algoritmos de ordenamiento con benchmark, edición manual de barras, pseudocódigo y cero dependencias.",
+      "AlgoViz: visualizador interactivo de ordenamiento con modo carrera, laboratorio Big-O, canvas para 1.000+ elementos, exportación GIF, pseudocódigo y cero dependencias.",
     subtitle: "Visualizador paso a paso de algoritmos de ordenamiento · 100% offline",
     algorithm: "Algoritmo",
     size: "Tamaño",
@@ -487,6 +589,76 @@ const I18N = {
     "tooltip.back": "Fotograma anterior",
     "tooltip.play": "Reproducir o pausar",
     "tooltip.step": "Fotograma siguiente",
+    close: "Cerrar",
+    exportGif: "🎞 GIF",
+    soundOn: "🔊 Sonido",
+    soundOff: "🔇 Sonido",
+    "race.open": "🏁 Carrera",
+    "race.title": "🏁 Modo carrera",
+    "race.intro":
+      "Ejecuta los seis algoritmos sobre el mismo array. Cada carril avanza la misma cantidad de operaciones, así que el algoritmo que necesita menos operaciones cruza antes la meta.",
+    "race.start": "Iniciar carrera",
+    "race.again": "Repetir carrera",
+    "race.ready": "Listo.",
+    "race.running": "En carrera…",
+    "race.done": "Carrera terminada.",
+    "race.winner": "Ganador: {name}",
+    "race.opsUnit": "ops",
+    "race.laneOps": "{ops} ops · {compare} comparaciones · {swap} intercambios",
+    "lab.open": "📈 Laboratorio Big-O",
+    "lab.title": "📈 Laboratorio Big-O",
+    "lab.intro":
+      "Mide los mismos algoritmos con varios tamaños de entrada y ajusta su crecimiento empírico en un gráfico log-log. Las líneas discontinuas son curvas de referencia, no mediciones.",
+    "lab.pattern": "Patrón",
+    "lab.metric": "Métrica",
+    "lab.metricOps": "Operaciones",
+    "lab.metricTime": "Tiempo (mediana ± IC 95%)",
+    "lab.run": "Ejecutar laboratorio",
+    "lab.calculating": "Midiendo…",
+    "lab.done": "Laboratorio completado.",
+    "lab.chartLabel": "Gráfico de complejidad log-log",
+    "lab.axisN": "Tamaño de entrada (n)",
+    "lab.axisOps": "Operaciones",
+    "lab.axisTime": "Tiempo (ms)",
+    "lab.thAlgorithm": "Algoritmo",
+    "lab.thExponent": "Exponente ajustado",
+    "lab.thFit": "R²",
+    "lab.thTheory": "Teoría",
+    "lab.thValue": "Valor en n={n}",
+    "lab.thCi": "± {ci}",
+    "lab.reference": "referencia",
+    "lab.quadratic": "n²",
+    "lab.linearithmic": "n log n",
+    "lab.note":
+      "Tamaños: {sizes} · patrón: {pattern}. El exponente es la pendiente de log(valor) frente a log(n); un valor cercano a 2 sugiere crecimiento cuadrático y cerca de 1, linealítmico.",
+    "canvas.open": "⚡ 1.000+",
+    "canvas.title": "⚡ 1.000+ elementos",
+    "canvas.intro":
+      "Renderizador canvas en streaming para arrays grandes. Los fotogramas se generan de forma perezosa en vez de almacenarse, así que la línea de tiempo se sustituye por un transporte simplificado de reproducir/pausar.",
+    "canvas.start": "Iniciar",
+    "canvas.pause": "Pausar",
+    "canvas.reset": "Reiniciar",
+    "canvas.frames": "Fotogramas",
+    "canvas.comparisons": "Comparaciones",
+    "canvas.swaps": "Intercambios",
+    "canvas.writes": "Escrituras",
+    "canvas.state": "Estado",
+    "canvas.ready": "listo",
+    "canvas.running": "streaming…",
+    "canvas.sorted": "✓ ordenado",
+    "canvas.stopped": "pausado",
+    "canvas.chartLabel": "Visualización de array grande",
+    "canvas.note":
+      "Modo streaming: {size} elementos · patrón: {pattern}. La búsqueda en la línea de tiempo está desactivada; la ejecución se genera de forma perezosa.",
+    "challenge.open": "🎯 Reto",
+    "challenge.title": "🎯 ¿Qué algoritmo es?",
+    "challenge.intro":
+      "Observa la animación y adivina el algoritmo. Después comparte el reto con alguien.",
+    "challenge.again": "Nuevo reto",
+    "challenge.share": "Compartir reto",
+    "challenge.correct": "¡Correcto! Es {name}.",
+    "challenge.wrong": "Casi. Es {name}.",
+    "challenge.shareCopied": "¡Enlace del reto copiado!",
   },
 };
 
@@ -494,6 +666,7 @@ const state = {
   lang: "en",
   seed: "",
   showCode: true,
+  sound: false,
   stateKey: "ready",
 };
 
@@ -586,6 +759,142 @@ function generateArray(size, pattern, seed) {
   return arr;
 }
 
+/* --------------------------- Phase 2 helpers ----------------------------- */
+
+function frameOps(frame) {
+  return {
+    compare: frame && frame.compare ? 1 : 0,
+    swap: frame && frame.swap ? 1 : 0,
+    write: frame && frame.write ? frame.write.length : 0,
+  };
+}
+
+function scanRun(gen, input) {
+  let frames = 0;
+  let last = null;
+  let compare = 0;
+  let swap = 0;
+  let write = 0;
+  for (const frame of gen(input)) {
+    frames++;
+    last = frame;
+    const ops = frameOps(frame);
+    compare += ops.compare;
+    swap += ops.swap;
+    write += ops.write;
+  }
+  return { frames, last, compare, swap, write, ops: compare + swap + write };
+}
+
+function formatCompact(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return "0";
+  if (Math.abs(number) >= 1_000_000) return `${(number / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(number) >= 10_000) return `${(number / 1000).toFixed(1)}k`;
+  return String(Math.round(number));
+}
+
+function fitPower(points) {
+  const usable = points.filter((point) => point.x > 0 && point.y > 0);
+  if (usable.length < 2) return { exponent: 0, r2: 0, intercept: 0 };
+  const xs = usable.map((point) => Math.log10(point.x));
+  const ys = usable.map((point) => Math.log10(point.y));
+  const meanX = xs.reduce((sum, value) => sum + value, 0) / xs.length;
+  const meanY = ys.reduce((sum, value) => sum + value, 0) / ys.length;
+  let covariance = 0;
+  let variance = 0;
+  for (let i = 0; i < xs.length; i++) {
+    covariance += (xs[i] - meanX) * (ys[i] - meanY);
+    variance += (xs[i] - meanX) ** 2;
+  }
+  const exponent = variance ? covariance / variance : 0;
+  const intercept = meanY - exponent * meanX;
+  let sse = 0;
+  let sst = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const predicted = intercept + exponent * xs[i];
+    sse += (ys[i] - predicted) ** 2;
+    sst += (ys[i] - meanY) ** 2;
+  }
+  return {
+    exponent,
+    intercept,
+    r2: sst ? Math.max(0, 1 - sse / sst) : 1,
+  };
+}
+
+function frameColor(frame, index) {
+  if (!frame) return FRAME_COLORS.bar;
+  if (frame.sorted && frame.sorted.includes(index)) return FRAME_COLORS.sorted;
+  if (frame.swap && frame.swap.includes(index)) return FRAME_COLORS.swap;
+  if (frame.write && frame.write.includes(index)) return FRAME_COLORS.write;
+  if (frame.pivot === index) return FRAME_COLORS.pivot;
+  if (frame.compare && frame.compare.includes(index)) return FRAME_COLORS.compare;
+  return FRAME_COLORS.bar;
+}
+
+function drawFrameToCanvas(canvas, frame, options = {}) {
+  if (!canvas || !frame || typeof canvas.getContext !== "function") return null;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  const width = canvas.width;
+  const height = canvas.height;
+  const maxValue = options.maxValue || LARGE_MAX_VALUE;
+  context.fillStyle = options.background || FRAME_COLORS.background;
+  context.fillRect(0, 0, width, height);
+  if (!frame.arr.length) return context;
+  const n = frame.arr.length;
+  const gap = options.gap ?? (n > 240 ? 0 : 1);
+  for (let i = 0; i < n; i++) {
+    const x0 = Math.floor((i * width) / n);
+    const x1 = Math.floor(((i + 1) * width) / n);
+    const barWidth = Math.max(1, x1 - x0 - gap);
+    const barHeight = Math.max(1, Math.round((frame.arr[i] / maxValue) * (height - 4)));
+    context.fillStyle = frameColor(frame, i);
+    context.fillRect(x0, height - barHeight, barWidth, barHeight);
+  }
+  return context;
+}
+
+function openDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.showModal === "function") {
+    if (!dialog.open) dialog.showModal();
+  } else {
+    dialog.hidden = false;
+    dialog.open = true;
+  }
+}
+
+function closeDialog(dialog) {
+  if (!dialog) return;
+  if (typeof dialog.close === "function") {
+    if (dialog.open) dialog.close();
+  } else {
+    dialog.hidden = true;
+    dialog.open = false;
+  }
+}
+
+function copyText(text, done, button) {
+  const finish = () => {
+    if (done) done();
+    if (button) flashButton(button, t("copied"));
+  };
+  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(text)
+      .then(finish)
+      .catch(() => {
+        if (typeof window !== "undefined" && window.prompt) window.prompt(t("copyPrompt"), text);
+        finish();
+      });
+  } else if (typeof window !== "undefined" && window.prompt) {
+    window.prompt(t("copyPrompt"), text);
+    finish();
+  }
+}
+
 /* ------------------------------- DOM refs -------------------------------- */
 
 const $ = (id) => document.getElementById(id);
@@ -616,6 +925,15 @@ let lastBenchmarkMeta = null;
 let nudgeTimer = null;
 let urlTimer = null;
 let bound = false;
+
+let raceRun = null;
+let lastBigO = null;
+let challenge = null;
+let challengeTimer = null;
+let challengeIndex = 0;
+let audioContext = null;
+let lastToneAt = 0;
+let largeRun = null;
 
 const MIN_VAL = 5;
 const MAX_VAL = 100;
@@ -792,6 +1110,7 @@ function nextFrame() {
     return;
   }
   seek(idx + 1);
+  if (frames[idx]) sonifyFrame(frames[idx]);
   if (idx >= frames.length - 1) {
     setState("sorted");
     stop();
@@ -841,6 +1160,10 @@ function play() {
   }
   if (!frames.length) return;
   if (idx >= frames.length - 1) seek(0);
+  if (state.sound) {
+    const context = ensureAudio();
+    if (context && context.state === "suspended") context.resume();
+  }
 
   const button = $("btnPlay");
   button.textContent = t("pause");
@@ -1217,6 +1540,7 @@ function savePrefs() {
         pattern: patternSelect.value,
         seed: state.seed,
         showCode: state.showCode,
+        sound: state.sound,
       }),
     );
   } catch {
@@ -1253,6 +1577,7 @@ function parseUrlState() {
     values: parseUrlValues(params.get("values")),
     lang: language === "es" || language === "en" ? language : null,
     step: clampInt(params.get("step"), 0, 1_000_000),
+    challenge: params.get("challenge") === "1",
   };
 }
 
@@ -1300,19 +1625,7 @@ function flashButton(button, text) {
 function copyShareLink() {
   const url = buildShareUrl();
   updateUrl();
-  const done = () => flashButton($("btnShare"), t("copied"));
-  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard
-      .writeText(url)
-      .then(done)
-      .catch(() => {
-        if (typeof window !== "undefined" && window.prompt) window.prompt(t("copyPrompt"), url);
-        done();
-      });
-  } else if (typeof window !== "undefined" && window.prompt) {
-    window.prompt(t("copyPrompt"), url);
-    done();
-  }
+  copyText(url, null, $("btnShare"));
 }
 
 /* ----------------------------- PNG export -------------------------------- */
@@ -1376,6 +1689,928 @@ function exportPng() {
   }
 }
 
+/* ------------------------------ Racing mode ------------------------------ */
+
+function prepareRace(input) {
+  const lanes = ALGORITHM_DEFS.map((def) => {
+    const scan = scanRun(def.gen, input.slice());
+    return {
+      id: def.id,
+      name: def.name,
+      total: scan.frames,
+      final: scan.last,
+      compare: scan.compare,
+      swap: scan.swap,
+      write: scan.write,
+      ops: scan.ops,
+    };
+  });
+  const maxOps = Math.max(1, ...lanes.map((lane) => lane.ops));
+  return {
+    input: input.slice(),
+    lanes,
+    opStep: Math.max(1, Math.ceil(maxOps / 240)),
+    tick: 0,
+    timer: null,
+  };
+}
+
+function buildRaceLanes() {
+  const container = $("raceLanes");
+  if (!container) return;
+  container.replaceChildren();
+  for (const lane of raceRun.lanes) {
+    const root = document.createElement("div");
+    root.className = "race-lane";
+
+    const head = document.createElement("div");
+    head.className = "race-lane-head";
+    const name = document.createElement("span");
+    name.className = "race-lane-name";
+    name.textContent = lane.name;
+    const ops = document.createElement("span");
+    ops.className = "race-lane-ops";
+    ops.textContent = `0 ${t("race.opsUnit")}`;
+    head.append(name, ops);
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "race-canvas";
+    canvas.width = 640;
+    canvas.height = 96;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", lane.name);
+    drawFrameToCanvas(canvas, makeFrame(raceRun.input));
+
+    const progress = document.createElement("div");
+    progress.className = "race-progress";
+    const fill = document.createElement("i");
+    progress.appendChild(fill);
+
+    root.append(head, canvas, progress);
+    container.appendChild(root);
+    lane.ui = { root, ops, canvas, fill };
+  }
+}
+
+function updateRaceLane(lane) {
+  if (!lane.ui) return;
+  drawFrameToCanvas(lane.ui.canvas, lane.frame);
+  lane.ui.ops.textContent = `${formatCompact(lane.counters.ops)} ${t("race.opsUnit")}`;
+  lane.ui.ops.title = t("race.laneOps", {
+    ops: lane.counters.ops,
+    compare: lane.counters.compare,
+    swap: lane.counters.swap,
+  });
+  lane.ui.fill.style.width = `${Math.round(lane.progress * 100)}%`;
+}
+
+function renderRace() {
+  if (!raceRun) return;
+  for (const lane of raceRun.lanes) updateRaceLane(lane);
+}
+
+function resetRaceLanes() {
+  raceRun.tick = 0;
+  for (const lane of raceRun.lanes) {
+    lane.gen = ALGO_BY_ID[lane.id].gen(raceRun.input.slice());
+    lane.frame = makeFrame(raceRun.input);
+    lane.framesSeen = 0;
+    lane.done = false;
+    lane.finishedAt = null;
+    lane.progress = 0;
+    lane.targetOps = raceRun.opStep;
+    lane.counters = { compare: 0, swap: 0, write: 0, ops: 0 };
+    lane.ui.root.classList.remove("winner");
+  }
+  $("raceBoard").replaceChildren();
+  $("raceStatus").textContent = t("race.ready");
+  $("btnRaceStart").textContent = t("race.start");
+  $("btnRaceStart").disabled = false;
+  renderRace();
+}
+
+function advanceRaceLane(lane) {
+  if (lane.done) return;
+  // Advance by a fixed number of operations instead of a fixed number of
+  // frames. This keeps the race fair across algorithms with very different
+  // frame granularity and makes the leaderboard match the visible progress.
+  while (lane.counters.ops < lane.targetOps) {
+    const next = lane.gen.next();
+    if (next.done) {
+      lane.done = true;
+      lane.finishedAt = raceRun.tick;
+      lane.framesSeen = lane.total;
+      lane.progress = 1;
+      lane.counters = {
+        compare: lane.compare,
+        swap: lane.swap,
+        write: lane.write,
+        ops: lane.ops,
+      };
+      if (lane.final) lane.frame = lane.final;
+      return;
+    }
+    lane.framesSeen++;
+    lane.frame = next.value;
+    const ops = frameOps(next.value);
+    lane.counters.compare += ops.compare;
+    lane.counters.swap += ops.swap;
+    lane.counters.write += ops.write;
+    lane.counters.ops += ops.compare + ops.swap + ops.write;
+  }
+  lane.targetOps += raceRun.opStep;
+  lane.progress = lane.ops
+    ? Math.min(0.99, lane.counters.ops / lane.ops)
+    : lane.framesSeen / Math.max(1, lane.total);
+}
+
+function finishRace() {
+  const ordered = [...raceRun.lanes].sort(
+    (a, b) => a.finishedAt - b.finishedAt || a.ops - b.ops || a.id.localeCompare(b.id),
+  );
+  if (ordered[0] && ordered[0].ui) ordered[0].ui.root.classList.add("winner");
+  const board = $("raceBoard");
+  board.replaceChildren();
+  const title = document.createElement("strong");
+  title.textContent = t("race.winner", { name: ordered[0]?.name || "" });
+  const list = document.createElement("ol");
+  ordered.forEach((lane, index) => {
+    const item = document.createElement("li");
+    item.textContent = `${lane.name} — ${formatCompact(lane.ops)} ${t("race.opsUnit")}`;
+    if (index === 0) item.className = "winner";
+    list.appendChild(item);
+  });
+  board.append(title, list);
+  $("raceStatus").textContent = t("race.done");
+  $("btnRaceStart").textContent = t("race.again");
+  $("btnRaceStart").disabled = false;
+}
+
+function raceTick() {
+  if (!raceRun) return;
+  raceRun.tick++;
+  let active = 0;
+  for (const lane of raceRun.lanes) {
+    if (lane.done) continue;
+    advanceRaceLane(lane);
+    if (!lane.done) active++;
+  }
+  renderRace();
+  if (!active) {
+    if (raceRun.timer) clearInterval(raceRun.timer);
+    raceRun.timer = null;
+    finishRace();
+  }
+}
+
+function stopRace() {
+  if (raceRun && raceRun.timer) clearInterval(raceRun.timer);
+  if (raceRun) raceRun.timer = null;
+}
+
+function startRace() {
+  if (!raceRun) return;
+  stopRace();
+  resetRaceLanes();
+  $("raceStatus").textContent = t("race.running");
+  $("btnRaceStart").disabled = true;
+  raceRun.timer = setInterval(raceTick, 30);
+}
+
+function openRace() {
+  pause();
+  stopRace();
+  raceRun = prepareRace(baseArray);
+  buildRaceLanes();
+  resetRaceLanes();
+  openDialog($("raceDialog"));
+}
+
+/* ------------------------------- Big-O Lab ------------------------------- */
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+}
+
+function measureLabTiming(gen, input) {
+  consume(gen, input);
+  const times = [];
+  for (let run = 0; run < 5; run++) {
+    const start = performance.now();
+    consume(gen, input);
+    times.push(Math.max(0.001, performance.now() - start));
+  }
+  const center = median(times);
+  const mean = times.reduce((sum, value) => sum + value, 0) / times.length;
+  const variance =
+    times.reduce((sum, value) => sum + (value - mean) ** 2, 0) / Math.max(1, times.length - 1);
+  const ci = (1.96 * Math.sqrt(variance)) / Math.sqrt(times.length);
+  return { median: center, ci: Number.isFinite(ci) ? ci : 0 };
+}
+
+function computeBigO(sizes = LAB_SIZES, pattern = "random", metric = "ops") {
+  const safeSizes = sizes.filter((size) => Number.isInteger(size) && size > 1);
+  const results = ALGORITHM_DEFS.map((def) => {
+    const points = safeSizes.map((size) => {
+      const input = generateArray(size, pattern, `${state.seed || "lab"}-${size}`);
+      const scan = scanRun(def.gen, input);
+      let value = Math.max(1, scan.ops);
+      let time = null;
+      let ci = 0;
+      if (metric === "time") {
+        const timing = measureLabTiming(def.gen, input);
+        time = timing.median;
+        ci = timing.ci;
+        value = Math.max(0.001, timing.median);
+      }
+      return {
+        n: size,
+        ops: scan.ops,
+        compare: scan.compare,
+        swap: scan.swap,
+        write: scan.write,
+        time,
+        ci,
+        value,
+      };
+    });
+    return {
+      id: def.id,
+      name: def.name,
+      theory: ALGORITHM_COMPLEXITY[def.id] || "",
+      points,
+      fit: fitPower(points.map((point) => ({ x: point.n, y: point.value }))),
+    };
+  });
+  return { sizes: safeSizes, pattern, metric, results };
+}
+
+function drawBigOChart(data) {
+  const canvas = $("labCanvas");
+  if (!canvas || typeof canvas.getContext !== "function") return;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const width = canvas.width;
+  const height = canvas.height;
+  const pad = { left: 62, right: 20, top: 22, bottom: 44 };
+  const plotWidth = width - pad.left - pad.right;
+  const plotHeight = height - pad.top - pad.bottom;
+  const values = data.results.flatMap((result) =>
+    result.points.flatMap((point) => [
+      point.value,
+      Math.max(0.001, point.value - point.ci),
+      point.value + point.ci,
+    ]),
+  );
+  const minX = Math.log10(Math.min(...data.sizes));
+  const maxX = Math.log10(Math.max(...data.sizes));
+  const minY = Math.log10(Math.max(0.001, Math.min(...values)));
+  const maxY = Math.log10(Math.max(0.001, Math.max(...values) * 1.06));
+  const xFor = (n) =>
+    pad.left + ((Math.log10(n) - minX) / Math.max(0.0001, maxX - minX)) * plotWidth;
+  const yFor = (value) =>
+    pad.top +
+    (1 - (Math.log10(Math.max(0.001, value)) - minY) / Math.max(0.0001, maxY - minY)) * plotHeight;
+
+  context.fillStyle = FRAME_COLORS.background;
+  context.fillRect(0, 0, width, height);
+  context.strokeStyle = "#2a3154";
+  context.fillStyle = "#9aa3c7";
+  context.lineWidth = 1;
+  context.font = "12px system-ui, sans-serif";
+
+  for (const n of data.sizes) {
+    const x = xFor(n);
+    context.beginPath();
+    context.moveTo(x, pad.top);
+    context.lineTo(x, pad.top + plotHeight);
+    context.stroke();
+    context.fillText(String(n), x - 8, height - 20);
+  }
+  for (let tick = 0; tick <= 4; tick++) {
+    const ratio = tick / 4;
+    const y = pad.top + plotHeight * ratio;
+    context.beginPath();
+    context.moveTo(pad.left, y);
+    context.lineTo(pad.left + plotWidth, y);
+    context.stroke();
+    const value = 10 ** (maxY - (maxY - minY) * ratio);
+    context.textAlign = "right";
+    context.fillText(formatCompact(value), pad.left - 8, y + 4);
+    context.textAlign = "left";
+  }
+
+  context.fillStyle = "#9aa3c7";
+  context.fillText(t("lab.axisN"), pad.left + plotWidth / 2 - 32, height - 5);
+  context.save();
+  context.translate(14, pad.top + plotHeight / 2 + 22);
+  context.rotate(-Math.PI / 2);
+  context.fillText(data.metric === "time" ? t("lab.axisTime") : t("lab.axisOps"), 0, 0);
+  context.restore();
+
+  const maxN = Math.max(...data.sizes);
+  const maxValue = Math.max(...values);
+  const referenceScales = [
+    { label: t("lab.quadratic"), fn: (n) => n * n, end: maxN * maxN },
+    { label: t("lab.linearithmic"), fn: (n) => n * Math.log2(n), end: maxN * Math.log2(maxN) },
+  ];
+  context.strokeStyle = "#4b557c";
+  context.setLineDash([6, 5]);
+  referenceScales.forEach((reference, index) => {
+    const scale = maxValue / Math.max(1, reference.end);
+    context.beginPath();
+    data.sizes.forEach((n, pointIndex) => {
+      const x = xFor(n);
+      const y = yFor(reference.fn(n) * scale);
+      if (pointIndex === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.stroke();
+    const endY = yFor(reference.fn(maxN) * scale);
+    context.fillStyle = "#7f89b3";
+    context.fillText(
+      reference.label,
+      pad.left + plotWidth - 58,
+      Math.max(14, endY + (index === 0 ? -18 : 14)),
+    );
+  });
+  context.setLineDash([]);
+
+  const colors = ["#38bdf8", "#f43f5e", "#f59e0b", "#eab308", "#c084fc", "#22c55e"];
+  data.results.forEach((result, index) => {
+    const color = colors[index % colors.length];
+    context.strokeStyle = color;
+    context.fillStyle = color;
+    context.lineWidth = 2;
+    context.beginPath();
+    result.points.forEach((point, pointIndex) => {
+      const x = xFor(point.n);
+      const y = yFor(point.value);
+      if (pointIndex === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.stroke();
+    result.points.forEach((point) => {
+      const x = xFor(point.n);
+      const y = yFor(point.value);
+      if (point.ci > 0) {
+        const top = yFor(point.value + point.ci);
+        const bottom = yFor(Math.max(0.001, point.value - point.ci));
+        context.beginPath();
+        context.moveTo(x, top);
+        context.lineTo(x, bottom);
+        context.moveTo(x - 4, top);
+        context.lineTo(x + 4, top);
+        context.moveTo(x - 4, bottom);
+        context.lineTo(x + 4, bottom);
+        context.stroke();
+      }
+      context.beginPath();
+      context.arc(x, y, 3.2, 0, Math.PI * 2);
+      context.fill();
+    });
+  });
+}
+
+function renderBigOTable() {
+  if (!lastBigO) return;
+  const data = lastBigO;
+  const maxN = data.sizes[data.sizes.length - 1];
+  const locale = state.lang === "es" ? "es" : "en";
+  const fmt = (value) => Number(value).toLocaleString(locale);
+  let html = `<div class="lab-table-wrap"><table class="bench-table">
+    <thead><tr>
+      <th>${t("lab.thAlgorithm")}</th>
+      <th>${t("lab.thExponent")}</th>
+      <th>${t("lab.thFit")}</th>
+      <th>${t("lab.thTheory")}</th>
+      <th>${t("lab.thValue", { n: maxN })}</th>
+    </tr></thead><tbody>`;
+  for (const result of data.results) {
+    const point = result.points[result.points.length - 1];
+    const value =
+      data.metric === "time"
+        ? `${point.time.toFixed(2)} ms${point.ci ? ` (${t("lab.thCi", { ci: point.ci.toFixed(2) })})` : ""}`
+        : fmt(point.ops);
+    html += `<tr>
+      <td>${result.name}</td>
+      <td class="num"><span class="fit-exponent">n^${result.fit.exponent.toFixed(2)}</span></td>
+      <td class="num">${result.fit.r2.toFixed(3)}</td>
+      <td>${result.theory}</td>
+      <td class="num">${value}</td>
+    </tr>`;
+  }
+  html += `</tbody></table></div><p class="bench-note">${t("lab.note", {
+    sizes: data.sizes.join(", "),
+    pattern: t(`pattern.${data.pattern}`),
+  })}</p>`;
+  $("labResults").innerHTML = html;
+}
+
+function renderBigO() {
+  if (!lastBigO) return;
+  drawBigOChart(lastBigO);
+  renderBigOTable();
+}
+
+function runBigO() {
+  const button = $("btnLabRun");
+  const pattern = $("labPattern").value || "random";
+  const metric = $("labMetric").value === "time" ? "time" : "ops";
+  $("labStatus").textContent = t("lab.calculating");
+  if (button) button.disabled = true;
+  setTimeout(() => {
+    lastBigO = computeBigO(LAB_SIZES, pattern, metric);
+    renderBigO();
+    $("labStatus").textContent = t("lab.done");
+    if (button) button.disabled = false;
+  }, 30);
+}
+
+function openLab() {
+  pause();
+  openDialog($("labDialog"));
+  runBigO();
+}
+
+/* --------------------- Large array canvas renderer ----------------------- */
+
+function updateLargeStats() {
+  const container = $("largeStats");
+  if (!container) return;
+  if (!largeRun) {
+    container.replaceChildren();
+    return;
+  }
+  const stateLabel = t(`canvas.${largeRun.status}`);
+  container.innerHTML = `
+    <span>${t("canvas.frames")}: <b>${formatCompact(largeRun.frames)}</b></span>
+    <span>${t("canvas.comparisons")}: <b>${formatCompact(largeRun.counters.compare)}</b></span>
+    <span>${t("canvas.swaps")}: <b>${formatCompact(largeRun.counters.swap)}</b></span>
+    <span>${t("canvas.writes")}: <b>${formatCompact(largeRun.counters.write)}</b></span>
+    <span>${t("canvas.state")}: <b>${stateLabel}</b></span>
+    <span>${t("canvas.note", {
+      size: largeRun.array.length,
+      pattern: t(`pattern.${largeRun.pattern}`),
+    })}</span>`;
+}
+
+function drawLargeFrame() {
+  if (!largeRun) return;
+  drawFrameToCanvas($("largeCanvas"), largeRun.frame, { maxValue: LARGE_MAX_VALUE });
+  updateLargeStats();
+}
+
+function cancelLargeTick() {
+  if (!largeRun) return;
+  if (largeRun.raf !== null && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(largeRun.raf);
+  }
+  if (largeRun.timer) clearTimeout(largeRun.timer);
+  largeRun.raf = null;
+  largeRun.timer = null;
+}
+
+function stopLarge() {
+  if (!largeRun) return;
+  largeRun.running = false;
+  cancelLargeTick();
+  if (largeRun.status === "running") largeRun.status = "stopped";
+  const button = $("btnCanvasStart");
+  if (button) button.textContent = t("canvas.start");
+  drawLargeFrame();
+}
+
+function resetLarge() {
+  if (largeRun) {
+    largeRun.running = false;
+    cancelLargeTick();
+  }
+  const size = Number($("canvasSize").value) || 1000;
+  const pattern = $("canvasPattern").value || "random";
+  const array = generateArray(size, pattern, `${state.seed || "large"}-large-${size}`);
+  largeRun = {
+    array,
+    pattern,
+    gen: null,
+    frame: makeFrame(array),
+    frames: 0,
+    counters: { compare: 0, swap: 0, write: 0 },
+    running: false,
+    done: false,
+    status: "ready",
+    raf: null,
+    timer: null,
+  };
+  const button = $("btnCanvasStart");
+  if (button) button.textContent = t("canvas.start");
+  drawLargeFrame();
+}
+
+function scheduleLargeLoop() {
+  if (!largeRun || !largeRun.running) return;
+  if (typeof requestAnimationFrame === "function") {
+    largeRun.raf = requestAnimationFrame(largeLoop);
+  } else {
+    largeRun.timer = setTimeout(() => largeLoop(performance.now()), 16);
+  }
+}
+
+function largeLoop(now) {
+  if (!largeRun || !largeRun.running) return;
+  const speed = Number($("canvasSpeed").value) || 60;
+  const budget = 1.5 + (speed / 100) * 14;
+  const deadline = now + budget;
+  let frame = largeRun.frame;
+  let processed = 0;
+  while (processed < 50_000) {
+    if (processed > 0 && performance.now() >= deadline) break;
+    const next = largeRun.gen.next();
+    if (next.done) {
+      largeRun.done = true;
+      largeRun.running = false;
+      largeRun.status = "sorted";
+      break;
+    }
+    frame = next.value;
+    largeRun.frames++;
+    processed++;
+    const ops = frameOps(frame);
+    largeRun.counters.compare += ops.compare;
+    largeRun.counters.swap += ops.swap;
+    largeRun.counters.write += ops.write;
+  }
+  largeRun.frame = frame;
+  drawLargeFrame();
+  const button = $("btnCanvasStart");
+  if (largeRun.done) {
+    if (button) button.textContent = t("canvas.start");
+  } else if (largeRun.running) {
+    scheduleLargeLoop();
+  }
+}
+
+function startLarge() {
+  if (!largeRun) resetLarge();
+  if (largeRun.running) {
+    stopLarge();
+    largeRun.status = "stopped";
+    updateLargeStats();
+    return;
+  }
+  if (largeRun.done) resetLarge();
+  const def = ALGO_BY_NAME[$("canvasAlgo").value] || ALGO_BY_NAME["Quick Sort"];
+  largeRun.gen = def.gen(largeRun.array.slice());
+  largeRun.running = true;
+  largeRun.done = false;
+  largeRun.status = "running";
+  const button = $("btnCanvasStart");
+  if (button) button.textContent = t("canvas.pause");
+  updateLargeStats();
+  scheduleLargeLoop();
+}
+
+function openCanvasLab() {
+  pause();
+  openDialog($("canvasDialog"));
+  if (!largeRun || largeRun.array.length !== (Number($("canvasSize").value) || 1000)) {
+    resetLarge();
+  } else {
+    drawLargeFrame();
+  }
+}
+
+/* ------------------------------- GIF export ------------------------------ */
+
+function downloadBlob(blob, name) {
+  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function sampleFrames(source, maxFrames) {
+  if (source.length <= maxFrames) return source.slice();
+  const sampled = [];
+  for (let i = 0; i < maxFrames; i++) {
+    sampled.push(source[Math.round((i * (source.length - 1)) / (maxFrames - 1))]);
+  }
+  return sampled;
+}
+
+function indexFrameForGif(frame, width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  if (typeof canvas.getContext !== "function") return null;
+  const context = canvas.getContext("2d");
+  if (!context || typeof context.getImageData !== "function") return null;
+  drawFrameToCanvas(canvas, frame, { maxValue: LARGE_MAX_VALUE });
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const indexed = new Uint8Array(width * height);
+  for (let i = 0; i < indexed.length; i++) {
+    const key = `${pixels[i * 4]},${pixels[i * 4 + 1]},${pixels[i * 4 + 2]}`;
+    indexed[i] = GIF_COLOR_KEY.get(key) ?? 0;
+  }
+  return indexed;
+}
+
+function lzwEncode(indices, minCodeSize = 8) {
+  const clearCode = 1 << minCodeSize;
+  const endCode = clearCode + 1;
+  const bytes = [];
+  let bitBuffer = 0;
+  let bitCount = 0;
+  let codeSize = minCodeSize + 1;
+  let dictionary = new Map();
+  let nextCode = endCode + 1;
+  const emit = (code) => {
+    bitBuffer |= code << bitCount;
+    bitCount += codeSize;
+    while (bitCount >= 8) {
+      bytes.push(bitBuffer & 255);
+      bitBuffer >>>= 8;
+      bitCount -= 8;
+    }
+  };
+  emit(clearCode);
+  if (!indices.length) {
+    emit(endCode);
+    if (bitCount > 0) bytes.push(bitBuffer & 255);
+    return bytes;
+  }
+  let prefix = indices[0];
+  for (let i = 1; i < indices.length; i++) {
+    const symbol = indices[i];
+    const key = prefix * 256 + symbol;
+    const found = dictionary.get(key);
+    if (found !== undefined) {
+      prefix = found;
+      continue;
+    }
+    emit(prefix);
+    if (nextCode < 4096) {
+      dictionary.set(key, nextCode);
+      nextCode++;
+      if (nextCode === 1 << codeSize && codeSize < 12) codeSize++;
+    } else {
+      emit(clearCode);
+      dictionary = new Map();
+      nextCode = endCode + 1;
+      codeSize = minCodeSize + 1;
+    }
+    prefix = symbol;
+  }
+  emit(prefix);
+  emit(endCode);
+  if (bitCount > 0) bytes.push(bitBuffer & 255);
+  return bytes;
+}
+
+function encodeGifFromIndexed(indexedFrames, width, height, delayCs = 8) {
+  const bytes = [];
+  const pushWord = (value) => bytes.push(value & 255, (value >> 8) & 255);
+  const pushString = (text) => {
+    for (const character of text) bytes.push(character.charCodeAt(0));
+  };
+  pushString("GIF89a");
+  pushWord(width);
+  pushWord(height);
+  bytes.push(0xf7, 0, 0);
+  for (let i = 0; i < 256; i++) {
+    const color = GIF_PALETTE[i] || [0, 0, 0];
+    bytes.push(color[0], color[1], color[2]);
+  }
+  bytes.push(0x21, 0xff, 0x0b);
+  pushString("NETSCAPE2.0");
+  bytes.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+  for (const indexed of indexedFrames) {
+    bytes.push(0x21, 0xf9, 0x04, 0x04, delayCs & 255, (delayCs >> 8) & 255, 0x00, 0x00);
+    bytes.push(0x2c);
+    pushWord(0);
+    pushWord(0);
+    pushWord(width);
+    pushWord(height);
+    bytes.push(0x00, 0x08);
+    const compressed = lzwEncode(indexed, 8);
+    for (let offset = 0; offset < compressed.length; offset += 255) {
+      const block = compressed.slice(offset, offset + 255);
+      bytes.push(block.length, ...block);
+    }
+    bytes.push(0x00);
+  }
+  bytes.push(0x3b);
+  return new Uint8Array(bytes);
+}
+
+function exportGif() {
+  if (!frames.length) return;
+  const button = $("btnGif");
+  if (button) button.disabled = true;
+  const width = 640;
+  const height = 240;
+  const sampled = sampleFrames(frames, 72);
+  const indexedFrames = sampled
+    .map((frame) => indexFrameForGif(frame, width, height))
+    .filter(Boolean);
+  if (!indexedFrames.length) {
+    if (button) button.disabled = false;
+    return;
+  }
+  const bytes = encodeGifFromIndexed(indexedFrames, width, height, 8);
+  const def = ALGO_BY_NAME[algoSelect.value];
+  downloadBlob(
+    new Blob([bytes], { type: "image/gif" }),
+    `algoviz-${def ? def.id : "sort"}-${state.seed}.gif`,
+  );
+  if (button) {
+    button.disabled = false;
+    flashButton(button, "✓ GIF");
+  }
+}
+
+/* ------------------------------- Sonification ---------------------------- */
+
+function ensureAudio() {
+  if (audioContext || typeof window === "undefined") return null;
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtor) return null;
+  try {
+    audioContext = new AudioCtor();
+  } catch {
+    audioContext = null;
+  }
+  return audioContext;
+}
+
+function applySoundButton() {
+  const button = $("btnSound");
+  if (!button) return;
+  button.setAttribute("aria-pressed", state.sound ? "true" : "false");
+  button.textContent = state.sound ? t("soundOn") : t("soundOff");
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  if (state.sound) {
+    const context = ensureAudio();
+    if (context && context.state === "suspended") context.resume();
+  }
+  applySoundButton();
+  savePrefs();
+}
+
+function sonifyFrame(frame) {
+  if (!state.sound || !audioContext || !frame) return;
+  const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (now - lastToneAt < 45) return;
+  lastToneAt = now;
+  const focus = frame.compare?.[0] ?? frame.swap?.[0] ?? frame.write?.[0] ?? 0;
+  const value = Number(frame.arr[focus]) || 50;
+  const frequency = 180 + (value / LARGE_MAX_VALUE) * 620;
+  try {
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+    gain.gain.setValueAtTime(0.035, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.055);
+    oscillator.connect(gain).connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + 0.06);
+  } catch {
+    /* audio is optional */
+  }
+}
+
+/* ------------------------------ Challenge -------------------------------- */
+
+function createChallenge(options = {}) {
+  const seed = sanitizeSeed(options.seed) || newSeed();
+  const random = mulberry32(hashSeed(`${seed}-challenge`));
+  const def =
+    (options.algoId && ALGO_BY_ID[options.algoId]) ||
+    ALGORITHM_DEFS[Math.floor(random() * ALGORITHM_DEFS.length)];
+  const size = Math.max(16, Math.min(28, Number(options.size) || 24));
+  const pattern = PATTERN_KEYS.includes(options.pattern) ? options.pattern : "random";
+  const array = generateArray(size, pattern, seed);
+  const frames = [makeFrame(array), ...def.gen(array.slice())];
+  return { def, array, frames, seed, pattern, size };
+}
+
+function renderChallengeFrame(frame) {
+  const container = $("challengeViz");
+  if (!container || !frame) return;
+  const max = Math.max(...frame.arr, 1);
+  if (container.children.length !== frame.arr.length) {
+    container.replaceChildren();
+    for (let i = 0; i < frame.arr.length; i++) {
+      const bar = document.createElement("div");
+      bar.className = "challenge-bar";
+      container.appendChild(bar);
+    }
+  }
+  const comparing = new Set(frame.compare || []);
+  const swapping = new Set(frame.swap || []);
+  const writing = new Set(frame.write || []);
+  const sorted = new Set(frame.sorted || []);
+  for (let i = 0; i < frame.arr.length; i++) {
+    const bar = container.children[i];
+    bar.style.height = `${(frame.arr[i] / max) * 100}%`;
+    let className = "challenge-bar";
+    if (sorted.has(i)) className += " sorted";
+    else if (swapping.has(i)) className += " swap";
+    else if (writing.has(i)) className += " write";
+    else if (frame.pivot === i) className += " pivot";
+    else if (comparing.has(i)) className += " compare";
+    bar.className = className;
+  }
+}
+
+function stopChallengeAnimation() {
+  if (challengeTimer) clearInterval(challengeTimer);
+  challengeTimer = null;
+}
+
+function startChallengeAnimation() {
+  stopChallengeAnimation();
+  if (!challenge) return;
+  challengeIndex = 0;
+  renderChallengeFrame(challenge.frames[0]);
+  challengeTimer = setInterval(() => {
+    if (!challenge) return;
+    challengeIndex = (challengeIndex + 1) % challenge.frames.length;
+    renderChallengeFrame(challenge.frames[challengeIndex]);
+  }, 90);
+}
+
+function buildChallengeChoices() {
+  const container = $("challengeChoices");
+  if (!container) return;
+  container.replaceChildren();
+  for (const def of ALGORITHM_DEFS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = def.name;
+    button.dataset.algoId = def.id;
+    button.addEventListener("click", () => answerChallenge(def.id));
+    container.appendChild(button);
+  }
+}
+
+function answerChallenge(algoId) {
+  if (!challenge) return;
+  stopChallengeAnimation();
+  const correct = algoId === challenge.def.id;
+  const container = $("challengeChoices");
+  for (const button of container.children) {
+    button.disabled = true;
+    if (button.dataset.algoId === challenge.def.id) button.classList.add("correct");
+    else if (button.dataset.algoId === algoId) button.classList.add("wrong");
+  }
+  const result = $("challengeResult");
+  result.textContent = t(correct ? "challenge.correct" : "challenge.wrong", {
+    name: challenge.def.name,
+  });
+  result.className = `challenge-result ${correct ? "correct" : "wrong"}`;
+  renderChallengeFrame(challenge.frames[challenge.frames.length - 1]);
+}
+
+function openChallenge(options = {}) {
+  pause();
+  challenge = createChallenge(options);
+  buildChallengeChoices();
+  const result = $("challengeResult");
+  result.textContent = "";
+  result.className = "challenge-result";
+  openDialog($("challengeDialog"));
+  startChallengeAnimation();
+}
+
+function buildChallengeUrl() {
+  if (!challenge) return location.href.split(/[?#]/)[0];
+  const params = new URLSearchParams();
+  params.set("challenge", "1");
+  params.set("algo", challenge.def.id);
+  params.set("size", String(challenge.size));
+  params.set("pattern", challenge.pattern);
+  params.set("seed", challenge.seed);
+  params.set("lang", state.lang);
+  return `${location.href.split(/[?#]/)[0]}?${params.toString()}`;
+}
+
+function shareChallenge() {
+  const url = buildChallengeUrl();
+  copyText(url, () => flashButton($("btnChallengeShare"), t("challenge.shareCopied")));
+}
+
 /* ------------------------------- i18n UI --------------------------------- */
 
 function applyLanguage() {
@@ -1397,6 +2632,12 @@ function applyLanguage() {
   for (const option of patternSelect.children) {
     option.textContent = t(`pattern.${option.value}`);
   }
+  for (const select of [$("labPattern"), $("canvasPattern")]) {
+    if (!select) continue;
+    for (const option of select.children) {
+      option.textContent = t(`pattern.${option.value}`);
+    }
+  }
 
   const playButton = $("btnPlay");
   if (playButton) playButton.textContent = timer ? t("pause") : t("play");
@@ -1415,7 +2656,25 @@ function applyLanguage() {
     langButton.setAttribute("aria-label", `${t("switchLanguage")} (${targetLanguage})`);
   }
   setState(state.stateKey);
+  applySoundButton();
   if (lastBenchmarkMeta) renderBenchmark();
+  if (lastBigO) {
+    renderBigO();
+    $("labStatus").textContent = t("lab.done");
+  }
+  if (raceRun) {
+    const done = raceRun.lanes.every((lane) => lane.done);
+    $("raceStatus").textContent = t(
+      raceRun.timer ? "race.running" : done ? "race.done" : "race.ready",
+    );
+    $("btnRaceStart").textContent = t(done ? "race.again" : "race.start");
+  }
+  if (largeRun) {
+    updateLargeStats();
+    const largeButton = $("btnCanvasStart");
+    if (largeButton)
+      largeButton.textContent = t(largeRun.running ? "canvas.pause" : "canvas.start");
+  }
   if (frames.length) render(frames[idx]);
 }
 
@@ -1459,6 +2718,35 @@ function registerServiceWorker() {
 
 /* -------------------------------- Init ----------------------------------- */
 
+function fillSelect(select, values, labeler = (value) => value) {
+  if (!select || select.children.length) return;
+  for (const value of values) {
+    const option = document.createElement("option");
+    option.value = String(value);
+    option.textContent = labeler(value);
+    select.appendChild(option);
+  }
+}
+
+function setupDialogs() {
+  if (typeof document.querySelectorAll === "function") {
+    for (const button of document.querySelectorAll("[data-close-dialog]")) {
+      button.addEventListener("click", () => closeDialog($(button.dataset.closeDialog)));
+    }
+  }
+  const handlers = {
+    raceDialog: stopRace,
+    canvasDialog: stopLarge,
+    challengeDialog: stopChallengeAnimation,
+  };
+  for (const [id, handler] of Object.entries(handlers)) {
+    const dialog = $(id);
+    if (!dialog || typeof dialog.addEventListener !== "function") continue;
+    dialog.addEventListener("close", handler);
+    dialog.addEventListener("cancel", handler);
+  }
+}
+
 function bindEvents() {
   if (bound) return;
   bound = true;
@@ -1492,9 +2780,34 @@ function bindEvents() {
   $("btnBench").addEventListener("click", runBenchmark);
   $("btnShare").addEventListener("click", copyShareLink);
   $("btnExport").addEventListener("click", exportPng);
+  $("btnGif").addEventListener("click", exportGif);
+  $("btnRace").addEventListener("click", openRace);
+  $("btnRaceStart").addEventListener("click", startRace);
+  $("btnLab").addEventListener("click", openLab);
+  $("btnLabRun").addEventListener("click", runBigO);
+  $("btnCanvasLab").addEventListener("click", openCanvasLab);
+  $("btnCanvasStart").addEventListener("click", startLarge);
+  $("btnCanvasReset").addEventListener("click", resetLarge);
+  $("btnChallenge").addEventListener("click", () => openChallenge());
+  $("btnChallengeAgain").addEventListener("click", () => openChallenge());
+  $("btnChallengeShare").addEventListener("click", shareChallenge);
+  $("btnSound").addEventListener("click", toggleSound);
+  $("canvasSpeed").addEventListener("input", () => {
+    $("canvasSpeedVal").textContent = $("canvasSpeed").value;
+  });
+  $("canvasAlgo").addEventListener("change", resetLarge);
+  $("canvasSize").addEventListener("change", resetLarge);
+  $("canvasPattern").addEventListener("change", resetLarge);
+  $("labPattern").addEventListener("change", () => {
+    if (lastBigO) runBigO();
+  });
+  $("labMetric").addEventListener("change", () => {
+    if (lastBigO) runBigO();
+  });
   $("btnLang").addEventListener("click", () => {
     setLanguage(state.lang === "en" ? "es" : "en");
   });
+  setupDialogs();
   $("toggleCode").addEventListener("change", () => {
     state.showCode = $("toggleCode").checked;
     codePanel.hidden = !state.showCode;
@@ -1517,13 +2830,20 @@ function bindEvents() {
   });
   patternSelect.addEventListener("change", () => reset());
 
-  // Keyboard shortcuts (ignored while typing in a control or editing a bar).
+  // Keyboard shortcuts (ignored while typing in a control, editing a bar or
+  // interacting with a modal).
   document.addEventListener("keydown", (event) => {
     const target = event.target || {};
     const tag = target.tagName || "";
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag)) return;
     if (target.closest && target.closest("#viz")) return;
-    if (event.code === "Space") {
+    if (typeof document.querySelector === "function" && document.querySelector("dialog[open]")) {
+      return;
+    }
+    if (event.code === "KeyS") {
+      event.preventDefault();
+      toggleSound();
+    } else if (event.code === "Space") {
       event.preventDefault();
       play();
     } else if (event.code === "ArrowRight") {
@@ -1562,12 +2882,22 @@ function init() {
       patternSelect.appendChild(option);
     }
   }
+  fillSelect($("labPattern"), PATTERN_KEYS, (key) => t(`pattern.${key}`));
+  fillSelect($("canvasPattern"), PATTERN_KEYS, (key) => t(`pattern.${key}`));
+  fillSelect(
+    $("canvasAlgo"),
+    ALGORITHM_DEFS.map((def) => def.name),
+  );
+  fillSelect($("canvasSize"), LARGE_SIZES);
+  $("canvasAlgo").value = "Quick Sort";
+  $("canvasSize").value = "1000";
 
   const prefs = loadPrefs() || {};
   const url = parseUrlState();
   state.lang = url.lang || (prefs.lang === "es" || prefs.lang === "en" ? prefs.lang : detectLang());
   state.seed = url.seed || sanitizeSeed(prefs.seed) || newSeed();
   state.showCode = typeof prefs.showCode === "boolean" ? prefs.showCode : true;
+  state.sound = prefs.sound === true;
 
   const algoDef =
     (url.algo && ALGO_BY_ID[url.algo]) ||
@@ -1601,6 +2931,17 @@ function init() {
   updateUrl();
   setupInstall();
   registerServiceWorker();
+
+  if (url.challenge) {
+    setTimeout(() => {
+      openChallenge({
+        algoId: url.algo,
+        size: url.size || 24,
+        pattern: url.pattern || "random",
+        seed: state.seed,
+      });
+    }, 120);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);
@@ -1619,6 +2960,16 @@ if (typeof window !== "undefined") {
     setLanguage,
     buildShareUrl,
     generateArray,
+    prepareRace,
+    computeBigO,
+    createChallenge,
+    encodeGif: encodeGifFromIndexed,
+    openRace,
+    startRace,
+    openLab,
+    openCanvasLab,
+    openChallenge,
+    toggleSound,
     t,
     get index() {
       return idx;
@@ -1634,6 +2985,21 @@ if (typeof window !== "undefined") {
     },
     get benchmarkResults() {
       return lastBenchmark;
+    },
+    get race() {
+      return raceRun;
+    },
+    get bigO() {
+      return lastBigO;
+    },
+    get large() {
+      return largeRun;
+    },
+    get challenge() {
+      return challenge;
+    },
+    get sound() {
+      return state.sound;
     },
   };
 }

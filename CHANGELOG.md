@@ -9,11 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Planned
 
-- Racing mode with multiple algorithms side by side.
-- Big-O Lab with empirical complexity curves.
-- Canvas renderer for 1,000+ elements.
-- GIF export of the current run.
-- Sonification.
+- Embeddable iframe / web component and a plugin API for new algorithms.
+- Pathfinding, graph and data-structure visualizations.
+- Per-algorithm documentation pages and classroom presets.
+
+## [1.2.0] — 2026-12-07
+
+### Added
+
+- Racing mode with six live lanes, operation-based progress and a finish-order leaderboard.
+- Big-O Lab with log-log empirical curves, fitted exponents, R², theoretical overlays and a 95% confidence interval for timing runs.
+- Multi-size Big-O measurements across five data patterns (`32–256` elements).
+- Streaming canvas renderer for `500`, `1,000` and `2,000` elements with lazy frame generation and a simplified play/pause transport.
+- Animated GIF export of the current run, including a dependency-free GIF89a/LZW encoder.
+- Sonification via the Web Audio API with a persistent mute toggle and the `S` shortcut.
+- Shareable seeded challenge links and a six-choice algorithm quiz.
+- Phase 2 public API additions: `prepareRace`, `computeBigO`, `createChallenge`, `encodeGif`, `openRace`, `openLab`, `openCanvasLab`, `openChallenge` and `toggleSound`.
+- Expanded test suite to 24 tests covering racing, Big-O fits, challenges, GIF output and sound preferences.
+
+### Changed
+
+- Racing progress and the winner are based on operations rather than raw frame counts, so algorithms with different frame granularity compete fairly.
+- The service-worker cache, package version and static build were bumped to `1.2.0`.
+- Documentation, screenshots and metadata now describe the Phase 2 labs and exports.
 
 ## [1.1.0] — 2026-12-07
 

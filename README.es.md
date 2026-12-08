@@ -4,7 +4,7 @@
 
 **Mira pensar a los algoritmos de ordenamiento.**
 
-Avanza y retrocede paso a paso, mueve la línea de tiempo, inspecciona el pseudocódigo activo, arrastra barras para cambiar la entrada y compara todos los algoritmos sobre los mismos datos. Cero dependencias en tiempo de ejecución. Instalable y totalmente offline.
+Avanza y retrocede paso a paso, compite con varios algoritmos a la vez, ajusta su crecimiento Big-O, renderiza 1.000+ elementos, exporta GIFs, inspecciona el pseudocódigo y compara todo sobre los mismos datos. Cero dependencias en tiempo de ejecución. Instalable y totalmente offline.
 
 [**▶ Demo en vivo**](https://jmarc9901.github.io/algoviz/) · [English](README.md) · [Características](#características) · [Inicio rápido](#inicio-rápido) · [Roadmap](#roadmap)
 
@@ -34,15 +34,21 @@ No hace falta compilar nada para usarlo: abre `index.html` y funciona. Instálal
 - 🧠 **Pseudocódigo sincronizado + inspector de variables** — cada frame incluye su línea activa y las variables del algoritmo.
 - ✏️ **Entrada editable** — arrastra cualquier barra o edítala con el teclado.
 - 📊 **Benchmark honesto** — comparaciones, intercambios, escrituras y mediana de tiempo sobre los datos actuales.
+- 🏁 **Modo carrera** — seis algoritmos avanzan por operaciones sobre el mismo array, con progreso en vivo y clasificación final.
+- 📈 **Laboratorio Big-O** — mediciones multi-tamaño, curvas log-log, exponentes ajustados, R², referencias teóricas e intervalos de confianza del 95%.
+- ⚡ **Canvas en streaming** — renderiza `500`, `1.000` o `2.000` elementos con frames generados de forma perezosa y transporte simplificado.
+- 🎞️ **Exportación GIF** — graba la ejecución actual como GIF animado con un codificador propio sin dependencias.
+- 🔊 **Sonificación** — asigna tono a los valores con un mute persistente (`S`).
+- 🎯 **Modo reto** — quizzes con semilla para adivinar el algoritmo y enlaces compartibles.
 - 🎲 **Cinco patrones** — aleatorios, casi ordenados, invertidos, pocos valores y ya ordenados.
 - 🌱 **Estado reproducible y compartible** — `?algo=quick&size=48&pattern=reversed&seed=demo42&step=120` restaura la ejecución exacta.
 - 🌍 **Interfaz EN/ES** — detecta el idioma del navegador, recuerda tu elección y actualiza la URL.
-- 🎚️ **Tamaño y velocidad ajustables** — de 8 a 120 elementos, con cambio de velocidad en vivo.
-- ⌨️ **Atajos de teclado** — `Espacio`, `←`, `→`, `Home`, `End`; las flechas editan barras cuando el visualizador tiene foco.
+- 🎚️ **Tamaño y velocidad ajustables** — de 8 a 120 elementos en la vista con timeline, más un canvas de hasta 2.000.
+- ⌨️ **Atajos de teclado** — `Espacio`, `←`, `→`, `Home`, `End`, `S`; las flechas editan barras cuando el visualizador tiene foco.
 - ♿ **Accesibilidad** — estado ARIA, semántica de slider en las barras, enlace de salto, foco visible y patrones independientes del color.
 - 📴 **PWA offline** — manifest + service worker; instálala y funciona sin red.
-- 🖼️ **Exportar PNG** — descarga la visualización actual en 2×.
-- 🧩 **API scriptable** — `window.AlgoViz` expone `seek`, `play`, `pause`, `reset`, `benchmark`, `nudgeBar` y `setLanguage`.
+- 🖼️ **Exportar PNG y GIF** — descarga una imagen 2× o la ejecución completa.
+- 🧩 **API scriptable** — `window.AlgoViz` expone animación, benchmark, carrera, Big-O, retos y exportaciones.
 - 📱 **Responsive** — diseño escritorio y móvil, con soporte de `prefers-reduced-motion`.
 
 ## Inicio rápido
@@ -89,6 +95,7 @@ Abre <http://localhost:8000>.
 | `Espacio`                      | Reproducir / pausar                       |
 | `→` / `←`                      | Frame siguiente / anterior                |
 | `Home` / `End`                 | Ir al primer / último frame               |
+| `S`                            | Activar / desactivar la sonificación      |
 | `←` / `→` con una barra activa | Seleccionar la barra anterior / siguiente |
 | `↑` / `↓` con una barra activa | Subir / bajar el valor en 1               |
 | `Shift` + `↑` / `↓`            | Cambiar el valor en 5                     |
@@ -154,6 +161,19 @@ Cada frame es una **permutación válida** de la entrada. Merge Sort confirma ca
 - El tiempo es la **mediana** de varias ejecuciones; es orientativo.
 - La fila resaltada tiene el **menor número de operaciones**; el ⚡ marca el menor tiempo medido.
 
+## Laboratorios y exportaciones
+
+- **Modo carrera** ejecuta los seis algoritmos sobre el mismo array y avanza cada carril la misma cantidad de operaciones, así que la clasificación refleja el trabajo real y no la granularidad de los frames.
+- **Laboratorio Big-O** muestrea el patrón elegido en `32`, `64`, `128` y `256` elementos. Ajusta `log(valor) = a + b·log(n)`, muestra el exponente empírico y R², y puede cambiar de operaciones deterministas a mediana de tiempo con intervalo de confianza del 95%.
+- **Canvas grande** transmite frames de forma perezosa a un `<canvas>` para `500`, `1.000` o `2.000` elementos. En este modo no hay timeline completa, así que se sustituye por reproducir/pausar y reiniciar.
+- **Exportación GIF** muestrea hasta 72 frames, renderiza una animación de 640×240 y la codifica localmente con un pequeño escritor GIF89a/LZW. No se sube nada.
+- **Modo reto** crea un quiz con semilla, oculta el nombre del algoritmo durante la animación y copia un enlace que reabre el mismo reto.
+- **Sonificación** es opcional y está desactivada por defecto; al activarla, las comparaciones e intercambios producen tonos cortos mapeados desde el valor activo.
+
+<p align="center">
+  <img src="screenshot-lab.png" alt="Laboratorio Big-O de AlgoViz con curvas log-log, exponentes ajustados y tabla comparativa" width="900" />
+</p>
+
 ## Accesibilidad
 
 - La región de estado usa `role="status"` / `aria-live="polite"` y solo anuncia cambios relevantes.
@@ -178,7 +198,7 @@ El shell de la app queda cacheado para uso offline; las actualizaciones se desca
 algoviz/
 ├── index.html              # UI y metadatos
 ├── styles.css              # tema oscuro, responsive y patrones
-├── app.js                  # algoritmos, animación, i18n, URL y benchmark
+├── app.js                  # algoritmos, animación, i18n, laboratorios y exportaciones
 ├── sw.js                   # service worker offline
 ├── manifest.webmanifest    # manifest PWA
 ├── favicon.svg             # icono vectorial
@@ -187,9 +207,10 @@ algoviz/
 ├── demo.gif                # animación del README
 ├── screenshot.png          # captura de escritorio
 ├── screenshot-mobile.png   # captura móvil
+├── screenshot-lab.png      # captura del laboratorio Big-O
 ├── tests/
-│   ├── algoviz.test.mjs    # algoritmos, frames, URL, i18n, accesibilidad
-│   ├── pwa.test.mjs        # manifest y assets del service worker
+│   ├── algoviz.test.mjs    # algoritmos, frames, URL, i18n, laboratorios y exports
+│   ├── pwa.test.mjs        # manifest, assets del SW y wiring de la fase 2
 │   └── dom-stub.mjs        # DOM mínimo para ejecutar app.js en Node
 ├── scripts/
 │   ├── build.mjs           # copia los archivos estáticos a dist/
@@ -211,10 +232,12 @@ algoviz/
 - [x] Manifest, service worker e instalación PWA
 - [x] Pseudocódigo sincronizado e inspector de variables
 - [x] Exportación PNG
-- [ ] Modo carrera entre algoritmos
-- [ ] Laboratorio Big-O con curvas empíricas
-- [ ] Renderer canvas para 1.000+ elementos
-- [ ] Exportación GIF de la ejecución actual
+- [x] Modo carrera con carriles por operaciones y clasificación
+- [x] Laboratorio Big-O con curvas empíricas, ajustes e intervalos de confianza
+- [x] Renderer canvas en streaming para 1.000–2.000 elementos
+- [x] Exportación GIF con codificador propio
+- [x] Sonificación con mute persistente
+- [x] Enlaces de reto compartibles y modo quiz
 - [ ] Widget embebible para blogs y aulas
 
 ## Contribuir

@@ -85,6 +85,14 @@ export function makeEl(tagName = "div") {
     },
     setPointerCapture() {},
     releasePointerCapture() {},
+    showModal() {
+      el.open = true;
+      el.hidden = false;
+    },
+    close() {
+      el.open = false;
+      el.dispatch("close");
+    },
     getBoundingClientRect() {
       return { top: 0, left: 0, width: 100, height: 100 };
     },

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "AlgoViz — Sorting Algorithm Visualizer",
   "short_name": "AlgoViz",
-  "description": "Interactive step-by-step sorting algorithm visualizer with benchmark, pseudocode, manual bar editing and offline support.",
+  "description": "Interactive sorting visualizer with race mode, Big-O lab, 1,000+ element canvas, GIF export, pseudocode and offline support.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

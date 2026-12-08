@@ -511,6 +511,291 @@ button.ghost:hover {
   cursor: help;
 }
 
+/* ------------------------------- Modals ---------------------------------- */
+
+dialog.modal {
+  width: min(820px, calc(100vw - 2rem));
+  max-height: min(90vh, 900px);
+  overflow: auto;
+  margin: auto;
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+}
+
+dialog.modal::backdrop {
+  background: rgba(5, 8, 20, 0.76);
+  backdrop-filter: blur(3px);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.modal-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.modal-close {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.modal-close:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.modal-intro {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0.7rem 0 0.9rem;
+}
+.modal-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 0.7rem 0;
+}
+.modal-status {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.sound-toggle[aria-pressed="true"] {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+/* Racing mode */
+.race-lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+.race-lane {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.race-lane.winner {
+  border-color: var(--sorted);
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.25);
+}
+.race-lane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.35rem;
+}
+.race-lane-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.race-lane-ops {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.race-canvas {
+  display: block;
+  width: 100%;
+  height: 82px;
+  border-radius: 6px;
+  background: #0f1220;
+}
+.race-progress {
+  height: 5px;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+.race-progress > i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent-2);
+  transition: width 0.08s linear;
+}
+.race-board {
+  margin-top: 0.8rem;
+}
+.race-board ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.4rem;
+}
+.race-board li {
+  padding: 0.12rem 0;
+  font-size: 0.85rem;
+}
+.race-board li.winner {
+  color: var(--sorted);
+  font-weight: 700;
+}
+
+/* Big-O Lab */
+.lab-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.7rem 0;
+}
+.lab-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 118px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.lab-controls select,
+.lab-controls input[type="range"] {
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.85rem;
+  accent-color: var(--accent);
+}
+.lab-controls input[type="range"] {
+  padding: 0;
+}
+.lab-chart {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.lab-chart canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lab-table-wrap {
+  overflow-x: auto;
+}
+.fit-exponent {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+/* Large canvas renderer */
+.large-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.large-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  margin-top: 0.65rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.large-stats b {
+  color: var(--text);
+}
+
+/* Challenge */
+.challenge-viz {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 170px;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.challenge-bar {
+  flex: 1 1 0;
+  min-width: 1px;
+  border-radius: 2px 2px 0 0;
+  background: var(--bar);
+}
+.challenge-bar.compare {
+  background: var(--compare);
+}
+.challenge-bar.swap {
+  background: var(--swap);
+}
+.challenge-bar.write {
+  background: var(--write);
+}
+.challenge-bar.pivot {
+  background: var(--pivot);
+}
+.challenge-bar.sorted {
+  background: var(--sorted);
+}
+.challenge-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+.challenge-choices button {
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+.challenge-choices button:hover {
+  border-color: var(--accent);
+}
+.challenge-choices button.correct {
+  border-color: var(--sorted);
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--sorted);
+}
+.challenge-choices button.wrong {
+  border-color: var(--compare);
+  background: rgba(244, 63, 94, 0.12);
+  color: var(--compare);
+}
+.challenge-result {
+  min-height: 1.4rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.88rem;
+}
+.challenge-result.correct {
+  color: var(--sorted);
+}
+.challenge-result.wrong {
+  color: var(--compare);
+}
+
 footer {
   text-align: center;
   color: var(--muted);
@@ -574,6 +859,19 @@ footer {
   .bench-table {
     font-size: 0.8rem;
   }
+  .race-lanes {
+    grid-template-columns: 1fr;
+  }
+  .challenge-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-controls {
+    align-items: stretch;
+  }
+  .lab-controls label,
+  .lab-controls button {
+    flex: 1 1 140px;
+  }
 }
 
 @media (max-width: 440px) {
@@ -587,6 +885,16 @@ footer {
   .bench-table th,
   .bench-table td {
     padding: 0.4rem 0.5rem;
+  }
+  dialog.modal {
+    padding: 0.85rem;
+  }
+  .challenge-viz {
+    height: 130px;
+    gap: 1px;
+  }
+  .challenge-choices {
+    grid-template-columns: 1fr;
   }
 }
 

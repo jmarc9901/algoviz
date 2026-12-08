@@ -27,15 +27,15 @@ Priorities are based on **impact × effort** and on what is defensible against t
 - [x] Pointer and variable inspector (`i`, `j`, `pivot`, `min`, recursion depth, writes).
 - [x] Export the current visualization as PNG.
 
-## Phase 2 — The differentiator
+## Phase 2 — The differentiator ✅ (v1.2.0)
 
-- [ ] **Racing mode**: multiple algorithms in parallel lanes with a live leaderboard.
-- [ ] **Big-O Lab**: empirical curves on a log-log scale, multiple sizes, fitted exponents, theoretical overlay.
-- [ ] Multi-size, multi-pattern benchmark with confidence intervals.
-- [ ] **Canvas renderer for 1,000+ elements** with lazy/streaming frames and a simplified transport.
-- [ ] GIF export of the current run without adding a runtime encoder dependency.
-- [ ] Sonification: map values to pitch, with a mute toggle.
-- [ ] Shareable “challenge” links and a small quiz mode.
+- [x] **Racing mode**: multiple algorithms in parallel lanes with a live leaderboard.
+- [x] **Big-O Lab**: empirical curves on a log-log scale, multiple sizes, fitted exponents, theoretical overlay.
+- [x] Multi-size, multi-pattern benchmark with confidence intervals.
+- [x] **Canvas renderer for 1,000+ elements** with lazy/streaming frames and a simplified transport.
+- [x] GIF export of the current run without adding a runtime encoder dependency.
+- [x] Sonification: map values to pitch, with a mute toggle.
+- [x] Shareable “challenge” links and a small quiz mode.
 
 ## Phase 3 — Community and reach
 

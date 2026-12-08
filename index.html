@@ -7,7 +7,7 @@
     <meta
       id="metaDesc"
       name="description"
-      content="AlgoViz: interactive step-by-step sorting algorithm visualizer with benchmark, manual bar editing, pseudocode and zero dependencies."
+      content="AlgoViz: interactive sorting visualizer with race mode, Big-O lab, 1,000+ element canvas, GIF export, pseudocode and zero dependencies."
     />
     <meta name="theme-color" content="#0f1220" />
     <meta name="color-scheme" content="dark" />
@@ -24,7 +24,7 @@
     <meta property="og:title" content="AlgoViz — Sorting Algorithm Visualizer" />
     <meta
       property="og:description"
-      content="Step through sorting algorithms, edit the input by dragging, inspect pseudocode and benchmark them on the same data. Zero dependencies, fully offline."
+      content="Step through sorting algorithms, race them side by side, fit their Big-O growth, stream 1,000+ elements, export GIFs and learn offline. Zero dependencies."
     />
     <meta property="og:url" content="https://jmarc9901.github.io/algoviz/" />
     <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
@@ -32,7 +32,7 @@
     <meta name="twitter:title" content="AlgoViz — Sorting Algorithm Visualizer" />
     <meta
       name="twitter:description"
-      content="Step through sorting algorithms, edit the input by dragging, inspect pseudocode and benchmark them on the same data. Zero dependencies, fully offline."
+      content="Step through sorting algorithms, race them side by side, fit their Big-O growth, stream 1,000+ elements, export GIFs and learn offline. Zero dependencies."
     />
     <meta name="twitter:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
 
@@ -168,6 +168,24 @@
       <div class="viz-actions">
         <button id="btnShare" class="ghost" type="button" data-i18n="share">🔗 Share</button>
         <button id="btnExport" class="ghost" type="button" data-i18n="exportPng">⬇ PNG</button>
+        <button id="btnGif" class="ghost" type="button" data-i18n="exportGif">🎞 GIF</button>
+        <button id="btnRace" class="ghost" type="button" data-i18n="race.open">🏁 Race</button>
+        <button id="btnLab" class="ghost" type="button" data-i18n="lab.open">📈 Big-O Lab</button>
+        <button id="btnCanvasLab" class="ghost" type="button" data-i18n="canvas.open">
+          ⚡ 1,000+
+        </button>
+        <button id="btnChallenge" class="ghost" type="button" data-i18n="challenge.open">
+          🎯 Challenge
+        </button>
+        <button
+          id="btnSound"
+          class="ghost sound-toggle"
+          type="button"
+          aria-pressed="false"
+          data-i18n="soundOff"
+        >
+          🔇 Sound
+        </button>
         <button id="btnInstall" class="ghost" type="button" hidden data-i18n="install">
           ⬇ Install
         </button>
@@ -212,6 +230,162 @@
         AlgoViz · built with vanilla JavaScript, no dependencies and no network connection.
       </p>
     </footer>
+
+    <!-- Racing mode -->
+    <dialog id="raceDialog" class="modal" aria-labelledby="raceTitle">
+      <div class="modal-head">
+        <h2 id="raceTitle" data-i18n="race.title">🏁 Race mode</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-dialog="raceDialog"
+          aria-label="Close"
+          data-i18n-aria="close"
+        >
+          ×
+        </button>
+      </div>
+      <p class="modal-intro" data-i18n="race.intro">
+        Run all six algorithms on the same array. Each lane advances by the same number of
+        operations, so the algorithm that needs fewer operations crosses the finish line sooner.
+      </p>
+      <div class="modal-actions">
+        <button id="btnRaceStart" class="primary" type="button" data-i18n="race.start">
+          Start race
+        </button>
+        <span id="raceStatus" class="modal-status" role="status"></span>
+      </div>
+      <div id="raceLanes" class="race-lanes"></div>
+      <div id="raceBoard" class="race-board"></div>
+    </dialog>
+
+    <!-- Big-O Lab -->
+    <dialog id="labDialog" class="modal" aria-labelledby="labTitle">
+      <div class="modal-head">
+        <h2 id="labTitle" data-i18n="lab.title">📈 Big-O Lab</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-dialog="labDialog"
+          aria-label="Close"
+          data-i18n-aria="close"
+        >
+          ×
+        </button>
+      </div>
+      <p class="modal-intro" data-i18n="lab.intro">
+        Measure the same algorithms at several input sizes and fit their empirical growth on a
+        log-log chart. The dashed lines are reference curves, not measurements.
+      </p>
+      <div class="lab-controls">
+        <label>
+          <span data-i18n="lab.pattern">Pattern</span>
+          <select id="labPattern"></select>
+        </label>
+        <label>
+          <span data-i18n="lab.metric">Metric</span>
+          <select id="labMetric">
+            <option value="ops" data-i18n="lab.metricOps">Operations</option>
+            <option value="time" data-i18n="lab.metricTime">Time (median ± 95% CI)</option>
+          </select>
+        </label>
+        <button id="btnLabRun" class="primary" type="button" data-i18n="lab.run">Run lab</button>
+        <span id="labStatus" class="modal-status" role="status"></span>
+      </div>
+      <div class="lab-chart">
+        <canvas
+          id="labCanvas"
+          width="760"
+          height="360"
+          role="img"
+          aria-label="Log-log complexity chart"
+          data-i18n-aria="lab.chartLabel"
+        ></canvas>
+      </div>
+      <div id="labResults"></div>
+    </dialog>
+
+    <!-- Large-array canvas renderer -->
+    <dialog id="canvasDialog" class="modal" aria-labelledby="canvasTitle">
+      <div class="modal-head">
+        <h2 id="canvasTitle" data-i18n="canvas.title">⚡ 1,000+ elements</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-dialog="canvasDialog"
+          aria-label="Close"
+          data-i18n-aria="close"
+        >
+          ×
+        </button>
+      </div>
+      <p class="modal-intro" data-i18n="canvas.intro">
+        A streaming canvas renderer for large arrays. Frames are generated lazily instead of being
+        stored, so the timeline is replaced by a simplified play/pause transport.
+      </p>
+      <div class="lab-controls">
+        <label>
+          <span data-i18n="algorithm">Algorithm</span>
+          <select id="canvasAlgo"></select>
+        </label>
+        <label>
+          <span data-i18n="size">Size</span>
+          <select id="canvasSize"></select>
+        </label>
+        <label>
+          <span data-i18n="lab.pattern">Pattern</span>
+          <select id="canvasPattern"></select>
+        </label>
+        <label>
+          <span><span data-i18n="speed">Speed</span> <span id="canvasSpeedVal">60</span></span>
+          <input type="range" id="canvasSpeed" min="0" max="100" value="60" />
+        </label>
+        <button id="btnCanvasStart" class="primary" type="button" data-i18n="canvas.start">
+          Start
+        </button>
+        <button id="btnCanvasReset" type="button" data-i18n="canvas.reset">Reset</button>
+      </div>
+      <canvas
+        id="largeCanvas"
+        class="large-canvas"
+        width="1000"
+        height="280"
+        role="img"
+        aria-label="Large array visualization"
+        data-i18n-aria="canvas.chartLabel"
+      ></canvas>
+      <div id="largeStats" class="large-stats"></div>
+    </dialog>
+
+    <!-- Challenge / quiz -->
+    <dialog id="challengeDialog" class="modal" aria-labelledby="challengeTitle">
+      <div class="modal-head">
+        <h2 id="challengeTitle" data-i18n="challenge.title">🎯 Which algorithm is this?</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-dialog="challengeDialog"
+          aria-label="Close"
+          data-i18n-aria="close"
+        >
+          ×
+        </button>
+      </div>
+      <p class="modal-intro" data-i18n="challenge.intro">
+        Watch the animation and guess the algorithm. Then share the challenge with a friend.
+      </p>
+      <div id="challengeViz" class="challenge-viz" aria-hidden="true"></div>
+      <div id="challengeChoices" class="challenge-choices"></div>
+      <p id="challengeResult" class="challenge-result" role="status" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button id="btnChallengeAgain" type="button" data-i18n="challenge.again">
+          New challenge
+        </button>
+        <button id="btnChallengeShare" type="button" data-i18n="challenge.share">
+          Share challenge
+        </button>
+      </div>
+    </dialog>
 
     <noscript>AlgoViz needs JavaScript to animate the algorithms.</noscript>
 

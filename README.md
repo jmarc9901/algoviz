@@ -4,7 +4,7 @@
 
 **See sorting algorithms think.**
 
-Step through every comparison, rewind, scrub the timeline, inspect the active pseudocode line, drag bars to change the input, and benchmark all algorithms on the same data. Zero runtime dependencies. Installable and fully offline.
+Step through every comparison, race algorithms side by side, fit their Big-O growth, stream 1,000+ elements, export GIFs, inspect pseudocode and benchmark everything on the same data. Zero runtime dependencies. Installable and fully offline.
 
 [**▶ Live demo**](https://jmarc9901.github.io/algoviz/) · [Features](#features) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Roadmap](#roadmap) · [Español](README.es.md)
 
@@ -36,15 +36,21 @@ No build step is required to use it. Open `index.html` and it runs. Install it f
 - 🧠 **Synchronized pseudocode + variable inspector** — every frame carries its active line and loop/recursion variables.
 - ✏️ **Editable input** — drag any bar up or down, or focus a bar and use the keyboard.
 - 📊 **Honest benchmark** — comparisons, swaps, writes and median runtime for all algorithms on the current data.
+- 🏁 **Racing mode** — six algorithms advance by operations on the same array, with live progress and a finish-order leaderboard.
+- 📈 **Big-O Lab** — multi-size measurements, log-log curves, fitted exponents, R², theoretical overlays and 95% confidence intervals.
+- ⚡ **Streaming canvas** — render `500`, `1,000` or `2,000` elements with lazily generated frames and a simplified transport.
+- 🎞️ **GIF export** — record the current run as an animated GIF with a built-in, dependency-free encoder.
+- 🔊 **Sonification** — map values to pitch with a persistent mute toggle (`S`).
+- 🎯 **Challenge mode** — seeded “guess the algorithm” quizzes with shareable links.
 - 🎲 **Five data patterns** — random, nearly sorted, reversed, few unique values and already sorted.
 - 🌱 **Seeded, shareable state** — `?algo=quick&size=48&pattern=reversed&seed=demo42&step=120` restores the exact run.
 - 🌍 **English / Spanish UI** — auto-detects the browser language, remembers your choice and updates the URL.
-- 🎚️ **Adjustable size and speed** — 8–120 elements, live speed changes without restarting.
-- ⌨️ **Keyboard shortcuts** — `Space`, `←`, `→`, `Home`, `End`; arrow keys edit bars when the visualization is focused.
+- 🎚️ **Adjustable size and speed** — 8–120 elements in the timeline view, plus a 2,000-element canvas lab.
+- ⌨️ **Keyboard shortcuts** — `Space`, `←`, `→`, `Home`, `End`, `S`; arrow keys edit bars when the visualization is focused.
 - ♿ **Accessibility pass** — ARIA live status, slider semantics on bars, skip link, visible focus and color-independent patterns.
 - 📴 **Offline PWA** — manifest + service worker; install it and run without a network connection.
-- 🖼️ **PNG export** — download the current visualization as a crisp 2× image.
-- 🧩 **Scriptable** — `window.AlgoViz` exposes `seek`, `play`, `pause`, `reset`, `benchmark`, `nudgeBar` and `setLanguage`.
+- 🖼️ **PNG and GIF export** — download a crisp 2× still or the full run.
+- 🧩 **Scriptable** — `window.AlgoViz` exposes animation, benchmark, racing, Big-O, challenge and export helpers.
 - 📱 **Responsive** — desktop and mobile layouts, with `prefers-reduced-motion` support.
 
 ## Quick start
@@ -91,6 +97,7 @@ Then open <http://localhost:8000>.
 | `Space`                    | Play / pause                           |
 | `→` / `←`                  | Next / previous frame                  |
 | `Home` / `End`             | Jump to the first / last frame         |
+| `S`                        | Toggle sonification                    |
 | `←` / `→` on a focused bar | Select the previous / next bar         |
 | `↑` / `↓` on a focused bar | Increase / decrease the bar value by 1 |
 | `Shift` + `↑` / `↓`        | Change the value by 5                  |
@@ -133,7 +140,12 @@ app.js
 ├── prefix table     O(1) seek + consistent counters
 ├── animator         updates cached DOM bars in place
 ├── inspector        highlights pseudocode and renders variables
-└── benchmark        reuses the same generators for ops + timing
+├── benchmark        reuses the same generators for ops + timing
+├── race             operation-based lanes and leaderboard
+├── Big-O Lab        multi-size fits, confidence intervals and log-log canvas
+├── large canvas     lazy/streaming frames for 1,000–2,000 elements
+├── GIF encoder      GIF89a + LZW, no runtime dependency
+└── challenge        seeded quiz and shareable links
 ```
 
 Each algorithm is a **generator** that yields immutable frames. The animator never mutates algorithm state: it only renders the current frame. Because every frame is precomputed, the timeline can jump anywhere and counters remain exact.
@@ -189,6 +201,19 @@ The benchmark is intentionally conservative:
 
 Runtime at small `n` is dominated by allocation and JIT noise, so treat the millisecond column as a rough signal, not a benchmark suite.
 
+## Labs and exports
+
+- **Race mode** runs all six algorithms on the same array and advances each lane by the same number of operations, so the leaderboard reflects the work done rather than frame granularity.
+- **Big-O Lab** samples the selected pattern at `32`, `64`, `128` and `256` elements. It fits `log(value) = a + b·log(n)`, reports the empirical exponent and R², and can switch from deterministic operations to median runtime with a 95% confidence interval.
+- **Large canvas** streams frames lazily into a `<canvas>` for `500`, `1,000` or `2,000` elements. There is no full timeline in this mode, so seeking is replaced by play/pause and reset.
+- **GIF export** samples up to 72 frames, renders a 640×240 animation and encodes it locally with a small GIF89a/LZW writer. Nothing is uploaded.
+- **Challenge mode** creates a seeded quiz, hides the algorithm name during the animation and can copy a link that reopens the same challenge.
+- **Sonification** is optional and off by default; when enabled, comparisons and swaps produce short tones mapped from the active value.
+
+<p align="center">
+  <img src="screenshot-lab.png" alt="AlgoViz Big-O Lab showing log-log curves, fitted exponents and a comparison table" width="900" />
+</p>
+
 ## Accessibility
 
 - The status region uses `role="status"` / `aria-live="polite"` and only announces meaningful state changes (ready, running, paused, sorted).
@@ -213,7 +238,7 @@ The app shell is cached for offline use; asset updates are fetched in the backgr
 algoviz/
 ├── index.html              # UI and metadata
 ├── styles.css              # dark theme, responsive layout, patterns
-├── app.js                  # algorithms, animation, i18n, URL state, benchmark
+├── app.js                  # algorithms, animation, i18n, labs, exports
 ├── sw.js                   # offline service worker
 ├── manifest.webmanifest    # PWA manifest
 ├── favicon.svg             # vector icon
@@ -222,9 +247,10 @@ algoviz/
 ├── demo.gif                # README hero animation
 ├── screenshot.png          # desktop screenshot
 ├── screenshot-mobile.png   # mobile screenshot
+├── screenshot-lab.png      # Big-O Lab screenshot
 ├── tests/
-│   ├── algoviz.test.mjs    # algorithms, frames, URL, i18n, accessibility
-│   ├── pwa.test.mjs        # manifest and service-worker assets
+│   ├── algoviz.test.mjs    # algorithms, frames, URL, i18n, labs, exports
+│   ├── pwa.test.mjs        # manifest, service-worker assets and phase 2 wiring
 │   └── dom-stub.mjs        # minimal DOM used to run app.js in Node
 ├── scripts/
 │   ├── build.mjs           # copy static files into dist/
@@ -246,10 +272,12 @@ algoviz/
 - [x] PWA manifest, service worker and install flow
 - [x] Synchronized pseudocode and variable inspector
 - [x] PNG export
-- [ ] Racing mode: run multiple algorithms side by side
-- [ ] Big-O Lab: empirical complexity curves on a log-log scale
-- [ ] Canvas renderer for 1,000+ elements
-- [ ] GIF export of the current run
+- [x] Racing mode with operation-based lanes and a leaderboard
+- [x] Big-O Lab with empirical curves, fits and confidence intervals
+- [x] Streamed canvas renderer for 1,000–2,000 elements
+- [x] GIF export with a built-in encoder
+- [x] Sonification with a persistent mute toggle
+- [x] Shareable challenge links and quiz mode
 - [ ] Embeddable `<iframe>` widget for blogs and classrooms
 
 See [ROADMAP.md](ROADMAP.md) for details and priorities.

@@ -80,7 +80,7 @@ Good first issues are labelled [`good first issue`](https://github.com/jmarc9901
    }
    ```
 
-   The `id` is used in shareable URLs; keep it lowercase and stable. The `line` values in frames are zero-based indices into `pseudocode`.
+   The `id` is used in shareable URLs; keep it lowercase and stable. The `line` values in frames are zero-based indices into `pseudocode`. Add the theoretical complexity to `ALGORITHM_COMPLEXITY` so the Big-O Lab table has a reference label; new definitions automatically appear in race, lab and challenge modes.
 
 3. Run `npm test`. The property tests iterate over every entry in `ALGORITHMS` and check that:
    - every frame is a permutation of the input;

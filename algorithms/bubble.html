@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubble Sort — Guide | AlgoViz</title>
+    <meta name="description" content="The approachable exchange sort: repeatedly swap adjacent out-of-order values.">
+    <meta name="theme-color" content="#0f1220">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../docs.css">
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/algorithms/bubble.html">
+    <link rel="alternate" hreflang="en" href="https://jmarc9901.github.io/algoviz/algorithms/bubble.html">
+    <link rel="alternate" hreflang="es" href="https://jmarc9901.github.io/algoviz/algorithms/es/bubble.html">
+    <link rel="alternate" hreflang="x-default" href="https://jmarc9901.github.io/algoviz/algorithms/bubble.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Bubble Sort — Guide | AlgoViz">
+    <meta property="og:description" content="The approachable exchange sort: repeatedly swap adjacent out-of-order values.">
+    <meta property="og:url" content="https://jmarc9901.github.io/algoviz/algorithms/bubble.html">
+    <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Bubble Sort — Guide","description":"The approachable exchange sort: repeatedly swap adjacent out-of-order values.","inLanguage":"en","dateModified":"2026-12-09","author":{"@type":"Person","name":"Juan Marcos"},"publisher":{"@type":"Organization","name":"AlgoViz"},"mainEntityOfPage":"https://jmarc9901.github.io/algoviz/algorithms/bubble.html","url":"https://jmarc9901.github.io/algoviz/algorithms/bubble.html","about":{"@type":"Thing","name":"Bubble Sort"},"isPartOf":{"@type":"WebSite","name":"AlgoViz","url":"https://jmarc9901.github.io/algoviz/"}}</script>
+  </head>
+  <body class="docs-body">
+    <header class="docs-header">
+      <a class="docs-brand" href="../index.html">⚡ AlgoViz</a>
+      <nav aria-label="Docs">
+        <a href="index.html">Algorithms</a>
+        <a href="../index.html">Open visualizer</a>
+        <a href="es/bubble.html" lang="es">Español</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">⚡ AlgoViz</a>
+        <span aria-hidden="true">/</span>
+        <a href="index.html">Algorithms</a>
+        <span aria-hidden="true">/</span>
+        <span>Bubble Sort</span>
+      </nav>
+      <article class="docs-article">
+        <p class="docs-kicker">Exchange</p>
+        <h1>Bubble Sort</h1>
+        <p class="docs-lead">The approachable exchange sort: repeatedly swap adjacent out-of-order values.</p>
+        <p class="docs-tagline">Small inputs, teaching moments and almost-sorted arrays.</p>
+        <p>Bubble Sort compares neighbouring values and swaps them when they are out of order. After each pass, the largest remaining value has bubbled to the end, so the next pass can stop earlier. If a full pass performs no swaps, the array is already sorted and the algorithm exits early.</p>
+        <p>Its simple frame model makes it ideal for learning how comparisons, swaps and sorted regions relate. It is not a good default for production data because the average and worst case are quadratic.</p>
+
+        <h2>Complexity</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr></thead>
+            <tbody><tr>
+              <td>O(n)</td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td>O(1)</td>
+              <td>Yes</td>
+            </tr></tbody>
+          </table>
+        </div>
+
+        <h2>Pseudocode</h2>
+        <pre class="docs-code"><code>for i ← 0 to n−2
+  swapped ← false
+  for j ← 0 to n−i−2
+    if a[j] &gt; a[j+1] then swap
+  if not swapped then break
+return a</code></pre>
+
+        <div class="docs-columns">
+          <section>
+            <h2>When to use it</h2>
+            <ul><li>Introducing invariants and loop bounds in a classroom.</li><li>Tiny arrays where readability matters more than asymptotics.</li><li>Detecting that a nearly sorted array needs no work.</li></ul>
+          </section>
+          <section>
+            <h2>Watch out for</h2>
+            <ul><li>Do not use it for large datasets: O(n²) comparisons dominate.</li><li>The early-exit optimization only helps when the input is already sorted or nearly sorted.</li></ul>
+          </section>
+        </div>
+
+        <p class="docs-cta">
+          <a class="primary-link" href="../?algo=bubble&amp;lang=en">Try it in AlgoViz →</a>
+        </p>
+      </article>
+
+      <section class="docs-related">
+        <h2>Keep exploring</h2>
+        <div class="docs-cards">
+        <a class="docs-card" href="selection.html">
+        <strong>Selection Sort</strong>
+        <span>Find the minimum of the unsorted suffix and place it at the front.</span>
+      </a>
+        <a class="docs-card" href="insertion.html">
+        <strong>Insertion Sort</strong>
+        <span>Build a sorted prefix by inserting each new value into place.</span>
+      </a>
+        <a class="docs-card" href="merge.html">
+        <strong>Merge Sort</strong>
+        <span>Split, sort and merge: predictable O(n log n) with a stable result.</span>
+      </a>
+        </div>
+      </section>
+    </main>
+    <footer class="docs-footer">
+      <p>AlgoViz is an offline-first, zero-dependency visualizer. These pages are static and work without JavaScript.</p>
+      <p>Updated: 2026-12-09</p>
+    </footer>
+  </body>
+</html>

@@ -30,8 +30,9 @@ CI runs the same commands on Node 22.
 
 ## Ways to contribute
 
-- Add a sorting algorithm.
+- Add a sorting, pathfinding or dynamic-programming algorithm.
 - Add a data pattern (e.g. “organ pipe” or “sawtooth”).
+- Add a community language pack under `langs/`.
 - Improve accessibility (ARIA, keyboard navigation, color-independent encoding).
 - Improve the benchmark methodology.
 - Report bugs with a minimal reproduction.
@@ -41,48 +42,60 @@ Good first issues are labelled [`good first issue`](https://github.com/jmarc9901
 
 ## Adding an algorithm
 
-1. Write a generator in `app.js` following the existing frame contract:
+Prefer a plugin so the core engine stays small. See [`plugins/README.md`](plugins/README.md) for the full contract and the bundled example.
+
+1. Create `plugins/my-sort.js` and register a generator with `AlgoVizPlugins`:
 
    ```js
-   function* mySort(input) {
-     const arr = input.slice();
+   (function (global) {
+     const { allIdx, makeFrame, registerAlgorithm } = global.AlgoVizPlugins;
 
-     // ... algorithm ...
+     function* mySort(input) {
+       const arr = input.slice();
 
-     yield makeFrame(arr, {
-       compare: [i, j],
-       line: 3,
-       vars: { i, j },
+       // ... algorithm ...
+
+       yield makeFrame(arr, {
+         compare: [i, j],
+         line: 3,
+         vars: { i, j },
+       });
+       yield makeFrame(arr, {
+         swap: [i, j],
+         line: 4,
+         vars: { i, j },
+       });
+       yield makeFrame(arr, { sorted: allIdx(arr.length), line: 8 });
+     }
+
+     registerAlgorithm({
+       id: "my-sort",
+       name: "My Sort",
+       category: "Exchange",
+       complexity: "O(n²)",
+       pseudocode: [
+         "for i ← 0 to n−2",
+         "  for j ← i+1 to n−1",
+         "    compare a[i], a[j]",
+         "    if a[j] < a[i] then swap",
+         "return a",
+       ],
+       gen: mySort,
      });
-     yield makeFrame(arr, {
-       swap: [i, j],
-       line: 4,
-       vars: { i, j },
-     });
-     yield makeFrame(arr, { sorted: allIdx(arr.length), line: 8 });
-   }
+   })(globalThis);
    ```
 
-2. Add an entry to `ALGORITHM_DEFS` with a stable URL id, a display name, the pseudocode lines and the generator:
+2. Load the registry before the plugin and the app:
 
-   ```js
-   {
-     id: "my-sort",
-     name: "My Sort",
-     pseudocode: [
-       "for i ← 0 to n−2",
-       "  for j ← i+1 to n−1",
-       "    compare a[i], a[j]",
-       "    if a[j] < a[i] then swap",
-       "return a",
-     ],
-     gen: mySort,
-   }
+   ```html
+   <script src="plugin-api.js"></script>
+   <script src="plugins/my-sort.js"></script>
+   <script src="app.js"></script>
    ```
 
-   The `id` is used in shareable URLs; keep it lowercase and stable. The `line` values in frames are zero-based indices into `pseudocode`. Add the theoretical complexity to `ALGORITHM_COMPLEXITY` so the Big-O Lab table has a reference label; new definitions automatically appear in race, lab and challenge modes.
+   The `id` is used in shareable URLs; keep it lowercase and stable. The `line` values in frames are zero-based indices into `pseudocode`. New definitions automatically appear in the select, race, Big-O Lab, benchmark and challenge choices.
 
-3. Run `npm test`. The property tests iterate over every entry in `ALGORITHMS` and check that:
+3. Run `npm test`. The property tests iterate over every registered algorithm and check that:
    - every frame is a permutation of the input;
    - every highlighted index is valid;
    - every `line` points inside that algorithm's pseudocode;
@@ -91,7 +104,13 @@ Good first issues are labelled [`good first issue`](https://github.com/jmarc9901
 
 4. If your algorithm has a special case worth documenting, add a focused test in `tests/algoviz.test.mjs`.
 
-5. Update the algorithm table in both `README.md` and `README.es.md`.
+5. Update the algorithm table in both `README.md` and `README.es.md`. Add a matching entry to `scripts/docs-data.mjs` if it should have a static guide, then run `npm run docs`.
+
+If you are changing a core algorithm instead, edit the generator in `app.js`, append the definition to `CORE_ALGORITHM_DEFS`, and follow the same test steps.
+
+### Adding a language
+
+Copy [`langs/_template.js`](langs/_template.js), translate the keys, register it with `AlgoVizPlugins.registerLanguage` and load it after `plugin-api.js`. Missing keys fall back to English. See [`langs/README.md`](langs/README.md) for examples and testing notes.
 
 ### Frame contract
 

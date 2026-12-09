@@ -4,9 +4,14 @@ import { fileURLToPath } from "node:url";
 import { dispatchDocument, getEl, loadApp } from "./dom-stub.mjs";
 
 const APP_PATH = fileURLToPath(new URL("../app.js", import.meta.url));
+const PLUGIN_API_PATH = fileURLToPath(new URL("../plugin-api.js", import.meta.url));
+const GNOME_PLUGIN_PATH = fileURLToPath(new URL("../plugins/gnome-sort.js", import.meta.url));
+const FR_LANGUAGE_PATH = fileURLToPath(new URL("./fixtures/fr-language.js", import.meta.url));
 
 const PROBE = `;globalThis.__test = {
   ALGORITHMS,
+  ALGORITHM_DEFS,
+  ALGO_BY_ID,
   ALGO_BY_NAME,
   PATTERN_KEYS,
   I18N,
@@ -26,7 +31,12 @@ const PROBE = `;globalThis.__test = {
   pause,
   nudgeBar,
   setLanguage,
+  registerAlgorithm,
   buildShareUrl,
+  buildEmbedUrl,
+  buildEmbedSnippet,
+  buildClassroomUrl,
+  applyMode,
   prepareRace,
   computeBigO,
   createChallenge,
@@ -45,13 +55,20 @@ const PROBE = `;globalThis.__test = {
   get seed() { return state.seed; },
   get stateKey() { return state.stateKey; },
   get sound() { return state.sound; },
+  get embed() { return state.embed; },
+  get classroom() { return state.classroom ? { ...state.classroom } : null; },
+  get languageCodes() { return LANGUAGE_CODES.slice(); },
+  get bodyClasses() { return [...document.body.classList._set]; },
   get prefsRaw() { return localStorage.getItem(PREFS_KEY); },
   get documentLang() { return document.documentElement.lang; },
   get search() { return location.search; },
 };`;
 
 function freshApp(options = {}) {
-  const app = loadApp(APP_PATH, PROBE, options).__test;
+  const app = loadApp(APP_PATH, PROBE, {
+    ...options,
+    prelude: [PLUGIN_API_PATH, GNOME_PLUGIN_PATH, ...(options.prelude || [])],
+  }).__test;
   getEl("algo").value = "Bubble Sort";
   getEl("pattern").value = "random";
   getEl("size").value = "40";
@@ -222,13 +239,114 @@ test("language toggle updates UI strings and re-renders the benchmark", () => {
   assert.equal(getEl("statState").textContent, "listo");
   assert.equal(getEl("btnPlay").textContent, "▶ Reproducir");
   assert.equal(getEl("btnLang").textContent, "EN");
-  assert.equal(getEl("btnLang")._attributes["aria-label"], "Cambiar idioma (EN)");
+  assert.equal(getEl("btnLang")._attributes["aria-label"], "Cambiar idioma (English)");
   assert.equal(getEl("viz").children[0]._attributes["aria-label"], "Barra 1");
   assert.match(getEl("benchResults").innerHTML, /Ya ordenados/);
 
   app.setLanguage("en");
   assert.equal(getEl("btnLang").textContent, "ES");
-  assert.equal(getEl("btnLang")._attributes["aria-label"], "Switch language (ES)");
+  assert.equal(getEl("btnLang")._attributes["aria-label"], "Switch language (Español)");
+});
+
+test("plugin API registers separate algorithm files and community language packs", () => {
+  const app = freshApp({ lang: "fr-FR", prelude: [FR_LANGUAGE_PATH] });
+  const gnome = app.ALGO_BY_ID.gnome;
+  assert.ok(gnome, "the bundled gnome plugin was not registered");
+  assert.equal(gnome.plugin, true);
+  assert.match(gnome.complexity, /O\(/);
+  assert.ok([...getEl("algo").children].some((option) => option.value === "Gnome Sort"));
+
+  assert.ok(app.languageCodes.includes("fr"));
+  assert.equal(app.lang, "fr");
+  assert.equal(app.t("play"), "▶ Lire");
+  assert.equal(app.documentLang, "fr");
+  app.setLanguage("en");
+  assert.equal(app.t("play"), "▶ Play");
+});
+
+test("runtime algorithm registration updates every algorithm picker", () => {
+  const app = freshApp();
+  function* runtimeSort(input) {
+    const arr = input.slice();
+    yield {
+      arr: arr.slice(),
+      compare: null,
+      swap: null,
+      write: null,
+      pivot: null,
+      sorted: arr.map((_, index) => index),
+      line: 0,
+      vars: null,
+    };
+  }
+  app.registerAlgorithm({
+    id: "runtime",
+    name: "Runtime Sort",
+    complexity: "O(n)",
+    pseudocode: ["return a"],
+    gen: runtimeSort,
+  });
+  assert.ok(app.ALGO_BY_ID.runtime);
+  for (const id of ["algo", "canvasAlgo", "classroomAlgo"]) {
+    assert.ok(
+      [...getEl(id).children].some((option) => option.value === "Runtime Sort"),
+      `#${id} did not receive the runtime algorithm`,
+    );
+  }
+});
+
+test("embed and classroom links preserve the current experiment", () => {
+  const app = freshApp();
+  getEl("algo").value = "Merge Sort";
+  getEl("size").value = "32";
+  getEl("pattern").value = "few";
+  app.reset();
+
+  const embed = new URL(app.buildEmbedUrl());
+  assert.equal(embed.searchParams.get("embed"), "1");
+  assert.equal(embed.searchParams.get("algo"), "merge");
+  assert.equal(embed.searchParams.get("size"), "32");
+  assert.equal(embed.searchParams.get("pattern"), "few");
+  const snippet = app.buildEmbedSnippet();
+  assert.match(snippet, /<iframe/);
+  assert.match(snippet, /<algoviz-embed/);
+  assert.match(snippet, /embed\.js/);
+
+  const classroom = new URL(
+    app.buildClassroomUrl({
+      title: "Week 1 · Merge",
+      algoId: "quick",
+      size: 40,
+      pattern: "reversed",
+      seed: "class123",
+      speed: 70,
+    }),
+  );
+  assert.equal(classroom.searchParams.get("classroom"), "1");
+  assert.equal(classroom.searchParams.get("preset"), "Week 1 · Merge");
+  assert.equal(classroom.searchParams.get("algo"), "quick");
+  assert.equal(classroom.searchParams.get("size"), "40");
+  assert.equal(classroom.searchParams.get("pattern"), "reversed");
+  assert.equal(classroom.searchParams.get("seed"), "class123");
+});
+
+test("classroom and embed URL modes apply their focus layouts", () => {
+  const classroomApp = freshApp({
+    search: "?classroom=1&preset=Week%201&algo=merge&size=32&pattern=few&seed=class123&lang=es",
+  });
+  assert.equal(classroomApp.classroom.title, "Week 1");
+  assert.ok(classroomApp.bodyClasses.includes("classroom-mode"));
+  assert.equal(getEl("algo").value, "Merge Sort");
+  assert.equal(getEl("algo").disabled, true);
+  assert.equal(getEl("size").disabled, true);
+  assert.match(classroomApp.buildShareUrl(), /classroom=1/);
+  assert.match(classroomApp.buildShareUrl(), /preset=Week(\+|%20)1/);
+
+  const embedApp = freshApp({ search: "?embed=1&algo=quick&size=32&seed=embed123" });
+  assert.equal(embedApp.embed, true);
+  assert.ok(embedApp.bodyClasses.includes("embed-mode"));
+  assert.equal(getEl("embedOpen").hidden, false);
+  assert.match(embedApp.buildShareUrl(), /embed=1/);
 });
 
 test("pseudocode and variable inspector follow the active frame", () => {
@@ -427,20 +545,16 @@ test("keyboard shortcuts step through frames", () => {
   assert.equal(app.index, 0);
 });
 
-test("racing mode prepares six fair lanes with sorted final frames", () => {
+test("racing mode prepares one fair lane per algorithm with sorted final frames", () => {
   const app = freshApp();
   const race = app.prepareRace(app.baseArray);
 
-  assert.equal(race.lanes.length, 6);
+  assert.equal(race.lanes.length, app.ALGORITHM_DEFS.length);
   assert.ok(race.opStep >= 1);
-  assert.deepEqual([...race.lanes.map((lane) => lane.id)].sort(), [
-    "bubble",
-    "heap",
-    "insertion",
-    "merge",
-    "quick",
-    "selection",
-  ]);
+  assert.deepEqual(
+    [...race.lanes.map((lane) => lane.id)].sort(),
+    [...app.ALGORITHM_DEFS.map((definition) => definition.id)].sort(),
+  );
 
   for (const lane of race.lanes) {
     assert.ok(lane.total > 0, `${lane.name} produced no frames`);
@@ -455,7 +569,7 @@ test("Big-O Lab fits empirical growth and computes timing confidence intervals",
   const lab = app.computeBigO([16, 32, 64], "random", "ops");
 
   assert.deepEqual([...lab.sizes], [16, 32, 64]);
-  assert.equal(lab.results.length, 6);
+  assert.equal(lab.results.length, app.ALGORITHM_DEFS.length);
   for (const result of lab.results) {
     assert.equal(result.points.length, 3);
     assert.ok(Number.isFinite(result.fit.exponent));

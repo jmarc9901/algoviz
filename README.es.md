@@ -2,9 +2,9 @@
 
 # ⚡ AlgoViz
 
-**Mira pensar a los algoritmos de ordenamiento.**
+**Mira pensar a los algoritmos.**
 
-Avanza y retrocede paso a paso, compite con varios algoritmos a la vez, ajusta su crecimiento Big-O, renderiza 1.000+ elementos, exporta GIFs, inspecciona el pseudocódigo y compara todo sobre los mismos datos. Cero dependencias en tiempo de ejecución. Instalable y totalmente offline.
+Avanza y retrocede paso a paso, compite con varios algoritmos a la vez, ajusta su crecimiento Big-O, explora caminos y programación dinámica, renderiza 1.000+ elementos, exporta GIFs, inserta el visualizador en una web y crea tareas de aula. Cero dependencias en tiempo de ejecución. Instalable y totalmente offline.
 
 [**▶ Demo en vivo**](https://jmarc9901.github.io/algoviz/) · [English](README.md) · [Características](#características) · [Inicio rápido](#inicio-rápido) · [Roadmap](#roadmap)
 
@@ -34,12 +34,18 @@ No hace falta compilar nada para usarlo: abre `index.html` y funciona. Instálal
 - 🧠 **Pseudocódigo sincronizado + inspector de variables** — cada frame incluye su línea activa y las variables del algoritmo.
 - ✏️ **Entrada editable** — arrastra cualquier barra o edítala con el teclado.
 - 📊 **Benchmark honesto** — comparaciones, intercambios, escrituras y mediana de tiempo sobre los datos actuales.
-- 🏁 **Modo carrera** — seis algoritmos avanzan por operaciones sobre el mismo array, con progreso en vivo y clasificación final.
+- 🏁 **Modo carrera** — todos los algoritmos registrados avanzan por operaciones sobre el mismo array, con progreso en vivo y clasificación final.
 - 📈 **Laboratorio Big-O** — mediciones multi-tamaño, curvas log-log, exponentes ajustados, R², referencias teóricas e intervalos de confianza del 95%.
 - ⚡ **Canvas en streaming** — renderiza `500`, `1.000` o `2.000` elementos con frames generados de forma perezosa y transporte simplificado.
 - 🎞️ **Exportación GIF** — graba la ejecución actual como GIF animado con un codificador propio sin dependencias.
 - 🔊 **Sonificación** — asigna tono a los valores con un mute persistente (`S`).
 - 🎯 **Modo reto** — quizzes con semilla para adivinar el algoritmo y enlaces compartibles.
+- 🧭 **Laboratorios Explore** — caminos BFS/DFS/Dijkstra/A* en una rejilla, tabla animada de LCS y árbol binario de búsqueda.
+- ⧉ **Insertable** — copia un iframe o el componente `<algoviz-embed>` que conserva el experimento y funciona offline.
+- 🏫 **Modo aula** — presets docentes con algoritmo, tamaño, patrón y semilla fijados, más enlaces reproducibles para estudiantes.
+- 🧩 **API de plugins** — añade algoritmos en archivos separados con `AlgoVizPlugins.registerAlgorithm`; Gnome Sort es el ejemplo incluido.
+- 🌍 **Traducciones comunitarias** — los paquetes de idioma se registran antes de la app y usan inglés como fallback por clave.
+- 📚 **Guías por algoritmo** — páginas estáticas EN/ES con tablas de complejidad, pseudocódigo, casos de uso y demos.
 - 🎲 **Cinco patrones** — aleatorios, casi ordenados, invertidos, pocos valores y ya ordenados.
 - 🌱 **Estado reproducible y compartible** — `?algo=quick&size=48&pattern=reversed&seed=demo42&step=120` restaura la ejecución exacta.
 - 🌍 **Interfaz EN/ES** — detecta el idioma del navegador, recuerda tu elección y actualiza la URL.
@@ -78,15 +84,16 @@ Abre <http://localhost:8000>.
 
 ## Scripts
 
-| Comando                | Qué hace                                                      |
-| ---------------------- | ------------------------------------------------------------- |
-| `npm run dev`          | Servidor local en el puerto 8000                              |
-| `npm test`             | Tests de algoritmos, timeline, URL, i18n, accesibilidad y PWA |
-| `npm run test:watch`   | Re-ejecuta tests al cambiar                                   |
-| `npm run lint`         | ESLint                                                        |
-| `npm run format`       | Prettier                                                      |
-| `npm run format:check` | Comprueba el formato (usado por CI)                           |
-| `npm run build`        | Genera el sitio estático en `dist/`                           |
+| Comando                | Qué hace                                                           |
+| ---------------------- | ------------------------------------------------------------------ |
+| `npm run dev`          | Servidor local en el puerto 8000                                   |
+| `npm test`             | Tests de algoritmos, URL, i18n, plugins, laboratorios, guías y PWA |
+| `npm run test:watch`   | Re-ejecuta tests al cambiar                                        |
+| `npm run lint`         | ESLint                                                             |
+| `npm run format`       | Prettier                                                           |
+| `npm run format:check` | Comprueba el formato (usado por CI)                                |
+| `npm run docs`         | Regenera guías EN/ES, sitemap y robots.txt                         |
+| `npm run build`        | Regenera las guías y genera el sitio estático en `dist/`           |
 
 ## Atajos de teclado
 
@@ -111,16 +118,45 @@ La URL describe la ejecución completa:
 ?algo=quick&size=48&pattern=reversed&seed=demo42&speed=60&lang=es&step=120
 ```
 
-- `algo` — `bubble`, `selection`, `insertion`, `merge`, `quick` o `heap`.
+- `algo` — un id registrado: `bubble`, `selection`, `insertion`, `merge`, `quick`, `heap` o un plugin como `gnome`.
 - `size` — 8–120.
 - `pattern` — `random`, `nearly`, `reversed`, `few` o `sorted`.
 - `seed` — cualquier cadena de 1–32 caracteres. La misma semilla produce siempre el mismo array.
 - `speed` — 0–100.
-- `lang` — `en` o `es`.
+- `lang` — cualquier código registrado (`en`, `es` o un paquete comunitario como `fr`).
 - `step` — índice de frame opcional.
 - `values` — array opcional separado por puntos; se añade al editar barras para que la URL reproduzca esos cambios exactamente.
+- `embed=1` — diseño compacto para insertar.
+- `classroom=1&preset=…` — vista de estudiante con algoritmo, tamaño y patrón fijados.
 
-Pulsa **Compartir** para copiar la URL actual. Las preferencias también se guardan en `localStorage`.
+Pulsa **Compartir** para copiar la URL actual. Las preferencias también se guardan en `localStorage` (idioma, algoritmo, tamaño, velocidad, patrón, sonido y panel de código).
+
+### Insertar en una web
+
+El botón **⧉ Insertar** genera un fragmento de iframe o de componente web con el experimento actual. También puedes abrir [`embed.html`](embed.html) para ver ambas opciones en vivo. El modo insertado oculta la documentación, el benchmark y las herramientas avanzadas, pero mantiene controles, timeline e inspector.
+
+### Enlaces de aula
+
+**🏫 Aula** crea un enlace reproducible para estudiantes. La tarea fija algoritmo, tamaño, patrón y semilla; el estudiante conserva reproducción, paso a paso, velocidad y pseudocódigo.
+
+### Añadir un idioma
+
+Los paquetes de idioma son scripts clásicos que se cargan antes de `app.js`:
+
+```html
+<script src="plugin-api.js"></script>
+<script src="langs/pt-br.js"></script>
+<script src="app.js"></script>
+```
+
+```js
+AlgoVizPlugins.registerLanguage("pt-br", {
+  name: "Português (Brasil)",
+  strings: { play: "▶ Reproduzir", pause: "⏸ Pausar" },
+});
+```
+
+Las claves que falten usan inglés. El botón de idioma recorre todos los paquetes registrados y `?lang=pt-br` funciona directamente. Consulta [`langs/README.md`](langs/README.md).
 
 ## Cómo funciona
 
@@ -153,6 +189,9 @@ Cada frame es una **permutación válida** de la entrada. Merge Sort confirma ca
 | Merge Sort     | O(n log n) | O(n log n) | O(n log n) | O(n)     | Sí      | Confirma cada bloque fusionado       |
 | Quick Sort     | O(n log n) | O(n log n) | O(n²)      | O(log n) | No      | Partición Lomuto, pivote al final    |
 | Heap Sort      | O(n log n) | O(n log n) | O(n log n) | O(1)     | No      | Max-heap binario, in place           |
+| Gnome Sort     | O(n)       | O(n²)      | O(n²)      | O(1)     | Sí      | Plugin de ejemplo incluido           |
+
+Cada algoritmo tiene una guía EN/ES en [`algorithms/`](algorithms/index.html) con tabla de complejidad, pseudocódigo, casos de uso y demo. Los laboratorios Explore añaden BFS, DFS, Dijkstra, A*, LCS y árboles binarios de búsqueda.
 
 ## Benchmark
 
@@ -163,11 +202,13 @@ Cada frame es una **permutación válida** de la entrada. Merge Sort confirma ca
 
 ## Laboratorios y exportaciones
 
-- **Modo carrera** ejecuta los seis algoritmos sobre el mismo array y avanza cada carril la misma cantidad de operaciones, así que la clasificación refleja el trabajo real y no la granularidad de los frames.
+- **Modo carrera** ejecuta todos los algoritmos registrados sobre el mismo array y avanza cada carril la misma cantidad de operaciones, así que la clasificación refleja el trabajo real y no la granularidad de los frames.
 - **Laboratorio Big-O** muestrea el patrón elegido en `32`, `64`, `128` y `256` elementos. Ajusta `log(valor) = a + b·log(n)`, muestra el exponente empírico y R², y puede cambiar de operaciones deterministas a mediana de tiempo con intervalo de confianza del 95%.
 - **Canvas grande** transmite frames de forma perezosa a un `<canvas>` para `500`, `1.000` o `2.000` elementos. En este modo no hay timeline completa, así que se sustituye por reproducir/pausar y reiniciar.
 - **Exportación GIF** muestrea hasta 72 frames, renderiza una animación de 640×240 y la codifica localmente con un pequeño escritor GIF89a/LZW. No se sube nada.
 - **Modo reto** crea un quiz con semilla, oculta el nombre del algoritmo durante la animación y copia un enlace que reabre el mismo reto.
+- **Laboratorios Explore** añaden tres familias: caminos con BFS/DFS/Dijkstra/A* sobre una rejilla, LCS con tabla paso a paso y un árbol binario de búsqueda con inserción y recorrido. Las funciones puras se exportan en `window.AlgoVizLabs`.
+- **Insertar y aula** generan iframes, componentes web y presets docentes reproducibles sin backend, cuentas ni seguimiento.
 - **Sonificación** es opcional y está desactivada por defecto; al activarla, las comparaciones e intercambios producen tonos cortos mapeados desde el valor activo.
 
 <p align="center">
@@ -198,7 +239,17 @@ El shell de la app queda cacheado para uso offline; las actualizaciones se desca
 algoviz/
 ├── index.html              # UI y metadatos
 ├── styles.css              # tema oscuro, responsive y patrones
-├── app.js                  # algoritmos, animación, i18n, laboratorios y exportaciones
+├── docs.css                # estilos de las guías estáticas
+├── app.js                  # núcleo de ordenamiento, animación, i18n y exportaciones
+├── labs.js                 # laboratorios de caminos, LCS y BST
+├── plugin-api.js           # registro de algoritmos e idiomas
+├── plugins/                # archivos de algoritmos + contrato
+├── langs/                  # plantilla y guía de paquetes de idioma
+├── embed.js                # componente <algoviz-embed>
+├── embed.html              # playground de inserción
+├── algorithms/             # guías EN/ES generadas
+├── sitemap.xml             # sitemap SEO
+├── robots.txt              # política para buscadores
 ├── sw.js                   # service worker offline
 ├── manifest.webmanifest    # manifest PWA
 ├── favicon.svg             # icono vectorial
@@ -209,11 +260,16 @@ algoviz/
 ├── screenshot-mobile.png   # captura móvil
 ├── screenshot-lab.png      # captura del laboratorio Big-O
 ├── tests/
-│   ├── algoviz.test.mjs    # algoritmos, frames, URL, i18n, laboratorios y exports
-│   ├── pwa.test.mjs        # manifest, assets del SW y wiring de la fase 2
+│   ├── algoviz.test.mjs    # algoritmos, frames, URL, i18n, plugins y exports
+│   ├── labs.test.mjs       # funciones puras de caminos, LCS y BST
+│   ├── docs.test.mjs       # guías generadas, sitemap y metadatos
+│   ├── pwa.test.mjs        # manifest, service worker y wiring de UI
+│   ├── fixtures/           # paquete de idioma comunitario de prueba
 │   └── dom-stub.mjs        # DOM mínimo para ejecutar app.js en Node
 ├── scripts/
 │   ├── build.mjs           # copia los archivos estáticos a dist/
+│   ├── docs-data.mjs       # contenido de las guías
+│   ├── generate-docs.mjs   # genera guías EN/ES, sitemap y robots
 │   └── serve.mjs           # servidor de desarrollo sin dependencias
 └── .github/workflows/      # CI + despliegue a GitHub Pages
 ```
@@ -238,7 +294,12 @@ algoviz/
 - [x] Exportación GIF con codificador propio
 - [x] Sonificación con mute persistente
 - [x] Enlaces de reto compartibles y modo quiz
-- [ ] Widget embebible para blogs y aulas
+- [x] Widget iframe y componente `<algoviz-embed>`
+- [x] API de plugins para archivos de algoritmos separados
+- [x] Laboratorios de caminos, programación dinámica y estructuras de datos
+- [x] Guías por algoritmo en inglés y español
+- [x] Presets docentes y enlaces de estudiante
+- [x] Registro de paquetes de idioma comunitarios
 
 ## Contribuir
 

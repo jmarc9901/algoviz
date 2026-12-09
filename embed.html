@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Embed AlgoViz — iframe and web component</title>
+    <meta
+      name="description"
+      content="Embed the AlgoViz algorithm visualizer in any blog, classroom page or documentation site with an iframe or the algoviz-embed web component."
+    />
+    <meta name="theme-color" content="#0f1220" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/embed.html" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .embed-page {
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+      .embed-page h2 {
+        margin-top: 2rem;
+      }
+      .embed-page pre {
+        overflow: auto;
+        padding: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #0b1020;
+        color: var(--accent-2);
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+      .embed-page iframe {
+        width: 100%;
+        height: 520px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--bg);
+      }
+      .embed-page algoviz-embed {
+        display: block;
+        margin-top: 0.5rem;
+      }
+      .embed-page .back {
+        display: inline-block;
+        margin-top: 1.5rem;
+        color: var(--accent-2);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>⚡ Embed AlgoViz</h1>
+      <p class="subtitle">A zero-dependency visualizer for blogs, classrooms and documentation.</p>
+    </header>
+
+    <main class="embed-page">
+      <section class="card">
+        <h2>iframe</h2>
+        <p>
+          The iframe keeps the current array, algorithm and language. Add
+          <code>loading="lazy"</code> and a descriptive <code>title</code> for accessibility.
+        </p>
+        <pre><code>&lt;iframe
+  src="https://jmarc9901.github.io/algoviz/?embed=1&amp;algo=quick&amp;size=48"
+  width="100%"
+  height="520"
+  loading="lazy"
+  title="AlgoViz algorithm visualizer"
+  style="border:0;border-radius:16px"
+&gt;&lt;/iframe&gt;</code></pre>
+        <iframe
+          src="index.html?embed=1&amp;algo=bubble&amp;size=32&amp;pattern=random&amp;seed=embed-demo&amp;lang=en"
+          title="AlgoViz iframe demo"
+          loading="lazy"
+        ></iframe>
+      </section>
+
+      <section class="card">
+        <h2>Web component</h2>
+        <p>
+          Load <code>embed.js</code> once, then use <code>&lt;algoviz-embed&gt;</code>. Attributes
+          are passed to the visualizer URL.
+        </p>
+        <pre><code>&lt;script src="https://jmarc9901.github.io/algoviz/embed.js"&gt;&lt;/script&gt;
+&lt;algoviz-embed
+  src="https://jmarc9901.github.io/algoviz/"
+  algo="merge"
+  size="40"
+  height="520"
+&gt;&lt;/algoviz-embed&gt;</code></pre>
+        <algoviz-embed
+          src="index.html"
+          algo="quick"
+          size="48"
+          pattern="nearly"
+          seed="component-demo"
+          lang="en"
+        ></algoviz-embed>
+      </section>
+
+      <p>
+        Open <a href="index.html">the full AlgoViz app</a> to generate an embed snippet with your
+        current array.
+      </p>
+      <a class="back" href="index.html">← Back to AlgoViz</a>
+    </main>
+
+    <footer>
+      <p>AlgoViz · zero runtime dependencies · fully offline after the first load.</p>
+    </footer>
+    <script src="embed.js"></script>
+  </body>
+</html>

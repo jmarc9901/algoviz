@@ -24,11 +24,19 @@ test("service worker precaches the complete app shell", () => {
   for (const asset of [
     "index.html",
     "styles.css",
+    "docs.css",
     "app.js",
+    "labs.js",
+    "plugin-api.js",
+    "plugins/gnome-sort.js",
+    "embed.js",
+    "embed.html",
     "favicon.svg",
     "manifest.webmanifest",
     "icon-192.png",
     "icon-512.png",
+    "algorithms/index.html",
+    "algorithms/es/index.html",
   ]) {
     assert.ok(source.includes(asset), `service worker is missing ${asset}`);
     assert.ok(existsSync(file(asset)), `missing app-shell asset: ${asset}`);
@@ -39,11 +47,14 @@ test("service worker precaches the complete app shell", () => {
   assert.match(source, new RegExp(`algoviz-v${version.replaceAll(".", "\\.")}`));
 });
 
-test("index.html connects the manifest, icons and app script", () => {
+test("index.html connects the manifest, icons, extension registry and app scripts", () => {
   const html = readFileSync(file("index.html"), "utf8");
   assert.match(html, /rel="manifest" href="manifest\.webmanifest"/);
   assert.match(html, /rel="apple-touch-icon" href="icon-192\.png"/);
+  assert.match(html, /<script src="plugin-api\.js"><\/script>/);
+  assert.match(html, /<script src="plugins\/gnome-sort\.js"><\/script>/);
   assert.match(html, /<script src="app\.js"><\/script>/);
+  assert.match(html, /<script src="labs\.js"><\/script>/);
 });
 
 test("index.html wires the phase 2 labs and export tools", () => {
@@ -67,4 +78,26 @@ test("index.html wires the phase 2 labs and export tools", () => {
   ]) {
     assert.match(html, new RegExp(`id="${id}"`), `index.html is missing #${id}`);
   }
+});
+
+test("index.html wires the phase 3 embeds, classroom and explore labs", () => {
+  const html = readFileSync(file("index.html"), "utf8");
+  for (const id of [
+    "btnEmbed",
+    "embedDialog",
+    "embedCode",
+    "btnClassroom",
+    "classroomDialog",
+    "classroomBanner",
+    "btnExitClassroom",
+    "btnExplore",
+    "exploreDialog",
+    "pathCanvas",
+    "dpGrid",
+    "bstCanvas",
+    "docsLink",
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `index.html is missing #${id}`);
+  }
+  assert.match(html, /href="algorithms\/index\.html"/);
 });

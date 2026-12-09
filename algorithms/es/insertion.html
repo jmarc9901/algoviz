@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insertion Sort — Guía | AlgoViz</title>
+    <meta name="description" content="Construye un prefijo ordenado insertando cada nuevo valor en su sitio.">
+    <meta name="theme-color" content="#0f1220">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="../../docs.css">
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/algorithms/es/insertion.html">
+    <link rel="alternate" hreflang="en" href="https://jmarc9901.github.io/algoviz/algorithms/insertion.html">
+    <link rel="alternate" hreflang="es" href="https://jmarc9901.github.io/algoviz/algorithms/es/insertion.html">
+    <link rel="alternate" hreflang="x-default" href="https://jmarc9901.github.io/algoviz/algorithms/insertion.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Insertion Sort — Guía | AlgoViz">
+    <meta property="og:description" content="Construye un prefijo ordenado insertando cada nuevo valor en su sitio.">
+    <meta property="og:url" content="https://jmarc9901.github.io/algoviz/algorithms/es/insertion.html">
+    <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Insertion Sort — Guía","description":"Construye un prefijo ordenado insertando cada nuevo valor en su sitio.","inLanguage":"es","dateModified":"2026-12-09","author":{"@type":"Person","name":"Juan Marcos"},"publisher":{"@type":"Organization","name":"AlgoViz"},"mainEntityOfPage":"https://jmarc9901.github.io/algoviz/algorithms/es/insertion.html","url":"https://jmarc9901.github.io/algoviz/algorithms/es/insertion.html","about":{"@type":"Thing","name":"Insertion Sort"},"isPartOf":{"@type":"WebSite","name":"AlgoViz","url":"https://jmarc9901.github.io/algoviz/"}}</script>
+  </head>
+  <body class="docs-body">
+    <header class="docs-header">
+      <a class="docs-brand" href="../../index.html">⚡ AlgoViz</a>
+      <nav aria-label="Docs">
+        <a href="index.html">Algoritmos</a>
+        <a href="../../index.html">Abrir visualizador</a>
+        <a href="../insertion.html" lang="en">English</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">⚡ AlgoViz</a>
+        <span aria-hidden="true">/</span>
+        <a href="index.html">Algoritmos</a>
+        <span aria-hidden="true">/</span>
+        <span>Insertion Sort</span>
+      </nav>
+      <article class="docs-article">
+        <p class="docs-kicker">Insertion</p>
+        <h1>Insertion Sort</h1>
+        <p class="docs-lead">Construye un prefijo ordenado insertando cada nuevo valor en su sitio.</p>
+        <p class="docs-tagline">La opción práctica para entradas pequeñas o casi ordenadas.</p>
+        <p>Insertion Sort mantiene un prefijo ordenado e inserta el siguiente valor en su lugar desplazando los mayores hacia la derecha. En este visualizador el desplazamiento se modela con intercambios adyacentes para que cada fotograma siga siendo una permutación válida.</p>
+        <p>Es adaptativo: los datos casi ordenados necesitan muy pocos desplazamientos. Por eso se usa como caso base en algoritmos híbridos y para arrays diminutos.</p>
+
+        <h2>Complejidad</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Mejor</th><th>Media</th><th>Peor</th><th>Espacio</th><th>Estable</th></tr></thead>
+            <tbody><tr>
+              <td>O(n)</td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td>O(1)</td>
+              <td>Sí</td>
+            </tr></tbody>
+          </table>
+        </div>
+
+        <h2>Pseudocódigo</h2>
+        <pre class="docs-code"><code>for i ← 1 to n−1
+  j ← i
+  while j &gt; 0 and a[j−1] &gt; a[j]
+    swap a[j−1], a[j]
+    j ← j−1
+return a</code></pre>
+
+        <div class="docs-columns">
+          <section>
+            <h2>Cuándo usarlo</h2>
+            <ul><li>Arrays pequeños y datos casi ordenados.</li><li>Caso base de un ordenamiento divide y vencerás.</li><li>Ordenamiento en línea cuando los valores llegan de uno en uno.</li></ul>
+          </section>
+          <section>
+            <h2>Cuidado con</h2>
+            <ul><li>Es cuadrático cuando la entrada está invertida.</li><li>Muchos intercambios pequeños pueden ser más lentos que un movimiento de bloque.</li></ul>
+          </section>
+        </div>
+
+        <p class="docs-cta">
+          <a class="primary-link" href="../../?algo=insertion&amp;lang=es">Probar en AlgoViz →</a>
+        </p>
+      </article>
+
+      <section class="docs-related">
+        <h2>Sigue explorando</h2>
+        <div class="docs-cards">
+        <a class="docs-card" href="bubble.html">
+        <strong>Bubble Sort</strong>
+        <span>El ordenamiento por intercambio más directo: compara vecinos y los intercambia.</span>
+      </a>
+        <a class="docs-card" href="selection.html">
+        <strong>Selection Sort</strong>
+        <span>Busca el mínimo del sufijo sin ordenar y lo coloca al principio.</span>
+      </a>
+        <a class="docs-card" href="merge.html">
+        <strong>Merge Sort</strong>
+        <span>Divide, ordena y mezcla: O(n log n) predecible y resultado estable.</span>
+      </a>
+        </div>
+      </section>
+    </main>
+    <footer class="docs-footer">
+      <p>AlgoViz es un visualizador offline y sin dependencias. Estas páginas son estáticas y funcionan sin JavaScript.</p>
+      <p>Actualizado: 2026-12-09</p>
+    </footer>
+  </body>
+</html>

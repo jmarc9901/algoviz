@@ -1,9 +1,9 @@
 {
   "name": "algoviz",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
-  "description": "Sorting visualizer with racing mode, Big-O lab, 1,000+ element canvas, GIF export, synchronized pseudocode and offline PWA support. Zero runtime dependencies.",
+  "description": "Sorting, pathfinding, dynamic-programming and data-structure visualizer with racing, Big-O lab, GIF export, embeddable widget, classroom links and offline PWA support. Zero runtime dependencies.",
   "homepage": "https://jmarc9901.github.io/algoviz/",
   "repository": {
     "type": "git",
@@ -20,6 +20,10 @@
     "visualization",
     "visualizer",
     "education",
+    "pathfinding",
+    "dynamic-programming",
+    "classroom",
+    "embed",
     "javascript",
     "benchmark"
   ],
@@ -28,7 +32,8 @@
   },
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "build": "node scripts/build.mjs",
+    "docs": "node scripts/generate-docs.mjs",
+    "build": "node scripts/generate-docs.mjs && node scripts/build.mjs",
     "test": "node --test tests",
     "test:watch": "node --test --watch tests",
     "lint": "eslint .",

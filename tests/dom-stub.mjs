@@ -226,6 +226,9 @@ export function loadApp(relPath, probe = "", options = {}) {
   const code = readFileSync(relPath, "utf8");
   const sandbox = makeSandbox(options);
   vm.createContext(sandbox);
+  for (const preludePath of options.prelude || []) {
+    vm.runInContext(readFileSync(preludePath, "utf8"), sandbox, { filename: preludePath });
+  }
   vm.runInContext(code + "\n" + probe, sandbox, { filename: relPath });
   return sandbox;
 }

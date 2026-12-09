@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AlgoViz — Sorting Algorithm Visualizer</title>
+    <title>AlgoViz — Algorithm Visualizer, Labs and Classroom</title>
     <meta
       id="metaDesc"
       name="description"
-      content="AlgoViz: interactive sorting visualizer with race mode, Big-O lab, 1,000+ element canvas, GIF export, pseudocode and zero dependencies."
+      content="AlgoViz: interactive sorting visualizer with race mode, Big-O lab, pathfinding and DP labs, 1,000+ element canvas, GIF export, embeddable widget, classroom links and zero dependencies."
     />
     <meta name="theme-color" content="#0f1220" />
     <meta name="color-scheme" content="dark" />
@@ -21,20 +21,33 @@
     <link rel="canonical" href="https://jmarc9901.github.io/algoviz/" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="AlgoViz — Sorting Algorithm Visualizer" />
+    <meta property="og:title" content="AlgoViz — Algorithm Visualizer, Labs and Classroom" />
     <meta
       property="og:description"
-      content="Step through sorting algorithms, race them side by side, fit their Big-O growth, stream 1,000+ elements, export GIFs and learn offline. Zero dependencies."
+      content="Step through sorting algorithms, race them side by side, fit their Big-O growth, explore pathfinding and dynamic programming, embed the widget or build a classroom link. Zero dependencies."
     />
     <meta property="og:url" content="https://jmarc9901.github.io/algoviz/" />
     <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AlgoViz — Sorting Algorithm Visualizer" />
+    <meta name="twitter:title" content="AlgoViz — Algorithm Visualizer, Labs and Classroom" />
     <meta
       name="twitter:description"
-      content="Step through sorting algorithms, race them side by side, fit their Big-O growth, stream 1,000+ elements, export GIFs and learn offline. Zero dependencies."
+      content="Step through sorting algorithms, race them side by side, fit their Big-O growth, explore pathfinding and dynamic programming, embed the widget or build a classroom link. Zero dependencies."
     />
     <meta name="twitter:image" content="https://jmarc9901.github.io/algoviz/screenshot.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "AlgoViz",
+        "url": "https://jmarc9901.github.io/algoviz/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Zero-dependency algorithm visualizer with sorting, racing, Big-O labs, pathfinding, dynamic programming, data structures, embeds and classroom links.",
+        "isAccessibleForFree": true
+      }
+    </script>
 
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -46,10 +59,22 @@
         ES
       </button>
       <h1>⚡ AlgoViz</h1>
-      <p class="subtitle" data-i18n="subtitle">
-        Step-by-step sorting algorithm visualizer · 100% offline
-      </p>
+      <p class="subtitle" data-i18n="subtitle">Step-by-step algorithm visualizer · 100% offline</p>
     </header>
+
+    <section id="classroomBanner" class="classroom-banner" hidden>
+      <div>
+        <strong id="classroomBannerTitle"></strong>
+        <span id="classroomBannerMeta"></span>
+      </div>
+      <button id="btnExitClassroom" type="button" data-i18n="classroom.exit">
+        Exit classroom mode
+      </button>
+    </section>
+
+    <div id="embedOpen" class="embed-open" hidden>
+      <a href="index.html" data-i18n="embed.openFull">Open the full AlgoViz app ↗</a>
+    </div>
 
     <main>
       <!-- Controls -->
@@ -177,6 +202,16 @@
         <button id="btnChallenge" class="ghost" type="button" data-i18n="challenge.open">
           🎯 Challenge
         </button>
+        <button id="btnExplore" class="ghost" type="button" data-i18n="explore.open">
+          🧭 Explore
+        </button>
+        <button id="btnClassroom" class="ghost" type="button" data-i18n="classroom.open">
+          🏫 Classroom
+        </button>
+        <button id="btnEmbed" class="ghost" type="button" data-i18n="embed.open">⧉ Embed</button>
+        <a id="docsLink" class="ghost docs-link" href="algorithms/index.html" data-i18n="docs.open">
+          📚 Algorithms
+        </a>
         <button
           id="btnSound"
           class="ghost sound-toggle"
@@ -246,7 +281,7 @@
         </button>
       </div>
       <p class="modal-intro" data-i18n="race.intro">
-        Run all six algorithms on the same array. Each lane advances by the same number of
+        Run every available algorithm on the same array. Each lane advances by the same number of
         operations, so the algorithm that needs fewer operations crosses the finish line sooner.
       </p>
       <div class="modal-actions">
@@ -387,8 +422,225 @@
       </div>
     </dialog>
 
+    <!-- Embed generator -->
+    <dialog id="embedDialog" class="modal" aria-labelledby="embedTitle">
+      <div class="modal-head">
+        <h2 id="embedTitle" data-i18n="embed.title">⧉ Embed AlgoViz</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-dialog="embedDialog"
+          aria-label="Close"
+          data-i18n-aria="close"
+        >
+          ×
+        </button>
+      </div>
+      <p class="modal-intro" data-i18n="embed.intro">
+        Copy an iframe or web component snippet. The embed keeps the current array, algorithm and
+        language, works offline and does not load third-party code.
+      </p>
+      <textarea
+        id="embedCode"
+        class="code-output"
+        rows="9"
+        readonly
+        spellcheck="false"
+        aria-label="Embed code"
+        data-i18n-aria="embed.codeLabel"
+      ></textarea>
+      <div class="modal-actions">
+        <button id="btnEmbedCopy" class="primary" type="button" data-i18n="embed.copy">
+          Copy embed code
+        </button>
+      </div>
+    </dialog>
+
+    <!-- Classroom mode -->
+    <dialog id="classroomDialog" class="modal" aria-labelledby="classroomTitleDialog">
+      <div class="modal-head">
+        <h2 id="classroomTitleDialog" data-i18n="classroom.title">🏫 Classroom mode</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-dialog="classroomDialog"
+          aria-label="Close"
+          data-i18n-aria="close"
+        >
+          ×
+        </button>
+      </div>
+      <p class="modal-intro" data-i18n="classroom.intro">
+        Build a reproducible student link. Students open a preset assignment with the algorithm,
+        size, pattern and seed locked, while play, step and speed stay available.
+      </p>
+      <div class="classroom-form">
+        <label class="wide">
+          <span data-i18n="classroom.name">Assignment title</span>
+          <input id="classroomTitle" type="text" maxlength="60" value="Sorting practice" />
+        </label>
+        <label>
+          <span data-i18n="algorithm">Algorithm</span>
+          <select id="classroomAlgo"></select>
+        </label>
+        <label>
+          <span data-i18n="size">Size</span>
+          <select id="classroomSize"></select>
+        </label>
+        <label>
+          <span data-i18n="lab.pattern">Pattern</span>
+          <select id="classroomPattern"></select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="btnClassroomCreate" class="primary" type="button" data-i18n="classroom.create">
+          Create student link
+        </button>
+        <button id="btnClassroomCopy" type="button" data-i18n="classroom.copy">Copy link</button>
+        <span id="classroomStatus" class="modal-status" role="status"></span>
+      </div>
+      <textarea
+        id="classroomLink"
+        class="code-output"
+        rows="3"
+        readonly
+        spellcheck="false"
+        aria-label="Student link"
+        data-i18n-aria="classroom.linkLabel"
+      ></textarea>
+    </dialog>
+
+    <!-- Explore labs: pathfinding, DP and data structures -->
+    <dialog id="exploreDialog" class="modal explore-modal" aria-labelledby="exploreTitle">
+      <div class="modal-head">
+        <h2 id="exploreTitle" data-i18n="explore.title">🧭 Explore algorithms</h2>
+        <button
+          class="modal-close"
+          type="button"
+          data-close-dialog="exploreDialog"
+          aria-label="Close"
+          data-i18n-aria="close"
+        >
+          ×
+        </button>
+      </div>
+      <p class="modal-intro" data-i18n="explore.intro">
+        Three interactive labs beyond sorting: pathfinding on a graph grid, the LCS dynamic
+        programming table and a binary search tree.
+      </p>
+      <div class="explore-tabs" role="tablist" aria-label="Explore labs">
+        <button
+          id="tabPath"
+          type="button"
+          role="tab"
+          data-explore-tab="path"
+          aria-selected="true"
+          aria-controls="panelPath"
+          data-i18n="explore.tabPath"
+        >
+          🧭 Pathfinding
+        </button>
+        <button
+          id="tabDp"
+          type="button"
+          role="tab"
+          data-explore-tab="dp"
+          aria-selected="false"
+          aria-controls="panelDp"
+          data-i18n="explore.tabDp"
+        >
+          🧮 Dynamic programming
+        </button>
+        <button
+          id="tabDs"
+          type="button"
+          role="tab"
+          data-explore-tab="ds"
+          aria-selected="false"
+          aria-controls="panelDs"
+          data-i18n="explore.tabDs"
+        >
+          🌳 Data structures
+        </button>
+      </div>
+
+      <section id="panelPath" data-explore-panel="path" role="tabpanel" aria-labelledby="tabPath">
+        <div class="explore-controls">
+          <label>
+            <span data-i18n="explore.algorithm">Algorithm</span>
+            <select id="pathAlgo"></select>
+          </label>
+          <label>
+            <span><span data-i18n="speed">Speed</span> <span id="pathSpeedVal">55</span></span>
+            <input type="range" id="pathSpeed" min="0" max="100" value="55" />
+          </label>
+          <button id="btnPathNew" type="button" data-i18n="explore.newMaze">New maze</button>
+          <button id="btnPathRun" class="primary" type="button" data-i18n="explore.run">Run</button>
+          <span id="pathStatus" class="modal-status" role="status"></span>
+        </div>
+        <canvas
+          id="pathCanvas"
+          class="lab-canvas"
+          width="900"
+          height="420"
+          role="img"
+          aria-label="Pathfinding grid"
+          data-i18n-aria="explore.pathLabel"
+        ></canvas>
+      </section>
+
+      <section id="panelDp" data-explore-panel="dp" role="tabpanel" aria-labelledby="tabDp" hidden>
+        <div class="explore-controls">
+          <label>
+            <span data-i18n="explore.dp.left">String A</span>
+            <input id="dpA" type="text" maxlength="12" value="ALGOVIZ" />
+          </label>
+          <label>
+            <span data-i18n="explore.dp.right">String B</span>
+            <input id="dpB" type="text" maxlength="12" value="DYNAMIC" />
+          </label>
+          <button id="btnDpRun" class="primary" type="button" data-i18n="explore.dp.run">
+            Compute LCS
+          </button>
+          <span id="dpStatus" class="modal-status" role="status"></span>
+        </div>
+        <div id="dpGrid" class="dp-grid"></div>
+        <p id="dpResult" class="explore-result" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="panelDs" data-explore-panel="ds" role="tabpanel" aria-labelledby="tabDs" hidden>
+        <div class="explore-controls">
+          <label>
+            <span data-i18n="explore.bst.value">Value</span>
+            <input id="bstValue" type="number" min="1" max="99" placeholder="1–99" />
+          </label>
+          <button id="btnBstInsert" class="primary" type="button" data-i18n="explore.bst.insert">
+            Insert
+          </button>
+          <button id="btnBstRandom" type="button" data-i18n="explore.bst.random">
+            Random tree
+          </button>
+          <button id="btnBstClear" type="button" data-i18n="explore.bst.clear">Clear</button>
+          <span id="bstStatus" class="modal-status" role="status"></span>
+        </div>
+        <canvas
+          id="bstCanvas"
+          class="lab-canvas"
+          width="900"
+          height="360"
+          role="img"
+          aria-label="Binary search tree"
+          data-i18n-aria="explore.bst.label"
+        ></canvas>
+        <p id="bstTraversal" class="explore-result" role="status" aria-live="polite"></p>
+      </section>
+    </dialog>
+
     <noscript>AlgoViz needs JavaScript to animate the algorithms.</noscript>
 
+    <script src="plugin-api.js"></script>
+    <script src="plugins/gnome-sort.js"></script>
     <script src="app.js"></script>
+    <script src="labs.js"></script>
   </body>
 </html>

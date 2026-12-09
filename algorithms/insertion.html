@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insertion Sort — Guide | AlgoViz</title>
+    <meta name="description" content="Build a sorted prefix by inserting each new value into place.">
+    <meta name="theme-color" content="#0f1220">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../docs.css">
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/algorithms/insertion.html">
+    <link rel="alternate" hreflang="en" href="https://jmarc9901.github.io/algoviz/algorithms/insertion.html">
+    <link rel="alternate" hreflang="es" href="https://jmarc9901.github.io/algoviz/algorithms/es/insertion.html">
+    <link rel="alternate" hreflang="x-default" href="https://jmarc9901.github.io/algoviz/algorithms/insertion.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Insertion Sort — Guide | AlgoViz">
+    <meta property="og:description" content="Build a sorted prefix by inserting each new value into place.">
+    <meta property="og:url" content="https://jmarc9901.github.io/algoviz/algorithms/insertion.html">
+    <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Insertion Sort — Guide","description":"Build a sorted prefix by inserting each new value into place.","inLanguage":"en","dateModified":"2026-12-09","author":{"@type":"Person","name":"Juan Marcos"},"publisher":{"@type":"Organization","name":"AlgoViz"},"mainEntityOfPage":"https://jmarc9901.github.io/algoviz/algorithms/insertion.html","url":"https://jmarc9901.github.io/algoviz/algorithms/insertion.html","about":{"@type":"Thing","name":"Insertion Sort"},"isPartOf":{"@type":"WebSite","name":"AlgoViz","url":"https://jmarc9901.github.io/algoviz/"}}</script>
+  </head>
+  <body class="docs-body">
+    <header class="docs-header">
+      <a class="docs-brand" href="../index.html">⚡ AlgoViz</a>
+      <nav aria-label="Docs">
+        <a href="index.html">Algorithms</a>
+        <a href="../index.html">Open visualizer</a>
+        <a href="es/insertion.html" lang="es">Español</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">⚡ AlgoViz</a>
+        <span aria-hidden="true">/</span>
+        <a href="index.html">Algorithms</a>
+        <span aria-hidden="true">/</span>
+        <span>Insertion Sort</span>
+      </nav>
+      <article class="docs-article">
+        <p class="docs-kicker">Insertion</p>
+        <h1>Insertion Sort</h1>
+        <p class="docs-lead">Build a sorted prefix by inserting each new value into place.</p>
+        <p class="docs-tagline">The practical choice for small or nearly sorted inputs.</p>
+        <p>Insertion Sort keeps a sorted prefix and inserts the next value into its correct place by shifting larger values right. In this visualizer the shift is modelled with adjacent swaps so every frame remains a valid permutation.</p>
+        <p>It is adaptive: nearly sorted data requires very few shifts. That makes it a common base case inside hybrid algorithms and a strong choice for tiny arrays.</p>
+
+        <h2>Complexity</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr></thead>
+            <tbody><tr>
+              <td>O(n)</td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td>O(1)</td>
+              <td>Yes</td>
+            </tr></tbody>
+          </table>
+        </div>
+
+        <h2>Pseudocode</h2>
+        <pre class="docs-code"><code>for i ← 1 to n−1
+  j ← i
+  while j &gt; 0 and a[j−1] &gt; a[j]
+    swap a[j−1], a[j]
+    j ← j−1
+return a</code></pre>
+
+        <div class="docs-columns">
+          <section>
+            <h2>When to use it</h2>
+            <ul><li>Small arrays and nearly sorted data.</li><li>A base case for divide-and-conquer sorting.</li><li>Online sorting when values arrive one at a time.</li></ul>
+          </section>
+          <section>
+            <h2>Watch out for</h2>
+            <ul><li>Quadratic when the input is reversed.</li><li>Many small swaps can be slower than one block move in low-level code.</li></ul>
+          </section>
+        </div>
+
+        <p class="docs-cta">
+          <a class="primary-link" href="../?algo=insertion&amp;lang=en">Try it in AlgoViz →</a>
+        </p>
+      </article>
+
+      <section class="docs-related">
+        <h2>Keep exploring</h2>
+        <div class="docs-cards">
+        <a class="docs-card" href="bubble.html">
+        <strong>Bubble Sort</strong>
+        <span>The approachable exchange sort: repeatedly swap adjacent out-of-order values.</span>
+      </a>
+        <a class="docs-card" href="selection.html">
+        <strong>Selection Sort</strong>
+        <span>Find the minimum of the unsorted suffix and place it at the front.</span>
+      </a>
+        <a class="docs-card" href="merge.html">
+        <strong>Merge Sort</strong>
+        <span>Split, sort and merge: predictable O(n log n) with a stable result.</span>
+      </a>
+        </div>
+      </section>
+    </main>
+    <footer class="docs-footer">
+      <p>AlgoViz is an offline-first, zero-dependency visualizer. These pages are static and work without JavaScript.</p>
+      <p>Updated: 2026-12-09</p>
+    </footer>
+  </body>
+</html>

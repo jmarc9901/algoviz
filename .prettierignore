@@ -2,5 +2,9 @@ dist/
 node_modules/
 coverage/
 package-lock.json
+algorithms/
+sitemap.xml
+robots.txt
 screenshot.png
 screenshot-mobile.png
+screenshot-lab.png

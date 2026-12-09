@@ -37,14 +37,14 @@ Priorities are based on **impact × effort** and on what is defensible against t
 - [x] Sonification: map values to pitch, with a mute toggle.
 - [x] Shareable “challenge” links and a small quiz mode.
 
-## Phase 3 — Community and reach
+## Phase 3 — Community and reach ✅ (v1.3.0)
 
-- [ ] Embeddable `<iframe>` / web component for blogs and classrooms.
-- [ ] Plugin API so contributors can add algorithms as separate files.
-- [ ] More algorithm families: pathfinding, graphs, dynamic programming, data structures.
-- [ ] Per-algorithm documentation pages with SEO-friendly explanations.
-- [ ] Classroom mode: teacher presets and student links.
-- [ ] Translations driven by the community.
+- [x] Embeddable `<iframe>` / web component for blogs and classrooms.
+- [x] Plugin API so contributors can add algorithms as separate files.
+- [x] More algorithm families: pathfinding, graphs, dynamic programming, data structures.
+- [x] Per-algorithm documentation pages with SEO-friendly explanations.
+- [x] Classroom mode: teacher presets and student links.
+- [x] Translations driven by the community.
 
 ## Non-goals
 

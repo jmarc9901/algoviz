@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge Sort — Guía | AlgoViz</title>
+    <meta name="description" content="Divide, ordena y mezcla: O(n log n) predecible y resultado estable.">
+    <meta name="theme-color" content="#0f1220">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="stylesheet" href="../../docs.css">
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/algorithms/es/merge.html">
+    <link rel="alternate" hreflang="en" href="https://jmarc9901.github.io/algoviz/algorithms/merge.html">
+    <link rel="alternate" hreflang="es" href="https://jmarc9901.github.io/algoviz/algorithms/es/merge.html">
+    <link rel="alternate" hreflang="x-default" href="https://jmarc9901.github.io/algoviz/algorithms/merge.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Merge Sort — Guía | AlgoViz">
+    <meta property="og:description" content="Divide, ordena y mezcla: O(n log n) predecible y resultado estable.">
+    <meta property="og:url" content="https://jmarc9901.github.io/algoviz/algorithms/es/merge.html">
+    <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Merge Sort — Guía","description":"Divide, ordena y mezcla: O(n log n) predecible y resultado estable.","inLanguage":"es","dateModified":"2026-12-09","author":{"@type":"Person","name":"Juan Marcos"},"publisher":{"@type":"Organization","name":"AlgoViz"},"mainEntityOfPage":"https://jmarc9901.github.io/algoviz/algorithms/es/merge.html","url":"https://jmarc9901.github.io/algoviz/algorithms/es/merge.html","about":{"@type":"Thing","name":"Merge Sort"},"isPartOf":{"@type":"WebSite","name":"AlgoViz","url":"https://jmarc9901.github.io/algoviz/"}}</script>
+  </head>
+  <body class="docs-body">
+    <header class="docs-header">
+      <a class="docs-brand" href="../../index.html">⚡ AlgoViz</a>
+      <nav aria-label="Docs">
+        <a href="index.html">Algoritmos</a>
+        <a href="../../index.html">Abrir visualizador</a>
+        <a href="../merge.html" lang="en">English</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">⚡ AlgoViz</a>
+        <span aria-hidden="true">/</span>
+        <a href="index.html">Algoritmos</a>
+        <span aria-hidden="true">/</span>
+        <span>Merge Sort</span>
+      </nav>
+      <article class="docs-article">
+        <p class="docs-kicker">Divide and conquer</p>
+        <h1>Merge Sort</h1>
+        <p class="docs-lead">Divide, ordena y mezcla: O(n log n) predecible y resultado estable.</p>
+        <p class="docs-tagline">Conjuntos grandes, estructuras enlazadas y orden estable.</p>
+        <p>Merge Sort divide el array por la mitad, ordena cada mitad de forma recursiva y mezcla las dos mitades ordenadas. La mezcla es la clave: toma repetidamente el menor valor del frente de cada mitad hasta consumir ambas.</p>
+        <p>El árbol de recursión tiene log n niveles y cada nivel hace trabajo lineal, así que el coste es O(n log n) en todos los casos. El precio es O(n) de memoria auxiliar. El visualizador confirma cada bloque mezclado de forma atómica para no duplicar ni perder barras.</p>
+
+        <h2>Complejidad</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Mejor</th><th>Media</th><th>Peor</th><th>Espacio</th><th>Estable</th></tr></thead>
+            <tbody><tr>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td>O(n)</td>
+              <td>Sí</td>
+            </tr></tbody>
+          </table>
+        </div>
+
+        <h2>Pseudocódigo</h2>
+        <pre class="docs-code"><code>sort(lo, hi)
+  if lo ≥ hi: return
+  mid ← ⌊(lo+hi)/2⌋
+  sort(lo, mid)
+  sort(mid+1, hi)
+  merge the two sorted halves
+return a</code></pre>
+
+        <div class="docs-columns">
+          <section>
+            <h2>Cuándo usarlo</h2>
+            <ul><li>Conjuntos grandes con garantía de peor caso.</li><li>Ordenamiento estable cuando los iguales deben conservar su orden.</li><li>Ordenamiento externo y de listas enlazadas.</li></ul>
+          </section>
+          <section>
+            <h2>Cuidado con</h2>
+            <ul><li>El array auxiliar añade O(n) de memoria.</li><li>En arrays pequeños la recursión pesa; los híbridos usan insertion sort.</li></ul>
+          </section>
+        </div>
+
+        <p class="docs-cta">
+          <a class="primary-link" href="../../?algo=merge&amp;lang=es">Probar en AlgoViz →</a>
+        </p>
+      </article>
+
+      <section class="docs-related">
+        <h2>Sigue explorando</h2>
+        <div class="docs-cards">
+        <a class="docs-card" href="bubble.html">
+        <strong>Bubble Sort</strong>
+        <span>El ordenamiento por intercambio más directo: compara vecinos y los intercambia.</span>
+      </a>
+        <a class="docs-card" href="selection.html">
+        <strong>Selection Sort</strong>
+        <span>Busca el mínimo del sufijo sin ordenar y lo coloca al principio.</span>
+      </a>
+        <a class="docs-card" href="insertion.html">
+        <strong>Insertion Sort</strong>
+        <span>Construye un prefijo ordenado insertando cada nuevo valor en su sitio.</span>
+      </a>
+        </div>
+      </section>
+    </main>
+    <footer class="docs-footer">
+      <p>AlgoViz es un visualizador offline y sin dependencias. Estas páginas son estáticas y funcionan sin JavaScript.</p>
+      <p>Actualizado: 2026-12-09</p>
+    </footer>
+  </body>
+</html>

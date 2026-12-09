@@ -222,7 +222,7 @@ function* siftDown(arr, i, size) {
 
 /* ------------------------- Algorithm metadata ---------------------------- */
 
-const ALGORITHM_DEFS = [
+const CORE_ALGORITHM_DEFS = [
   {
     id: "bubble",
     name: "Bubble Sort",
@@ -325,9 +325,22 @@ const ALGORITHM_DEFS = [
   },
 ];
 
-const ALGORITHMS = Object.fromEntries(ALGORITHM_DEFS.map((def) => [def.name, def.gen]));
-const ALGO_BY_ID = Object.fromEntries(ALGORITHM_DEFS.map((def) => [def.id, def]));
-const ALGO_BY_NAME = Object.fromEntries(ALGORITHM_DEFS.map((def) => [def.name, def]));
+const PLUGIN_BUNDLE =
+  typeof globalThis !== "undefined" && globalThis.AlgoVizPlugins
+    ? globalThis.AlgoVizPlugins
+    : { algorithms: [], languages: {}, makeFrame, allIdx };
+
+const ALGORITHM_DEFS = CORE_ALGORITHM_DEFS.concat(
+  PLUGIN_BUNDLE.algorithms.map((definition) => ({
+    ...definition,
+    plugin: true,
+    category: definition.category || "Plugin",
+    complexity: definition.complexity || "",
+  })),
+);
+const ALGORITHMS = {};
+const ALGO_BY_ID = {};
+const ALGO_BY_NAME = {};
 const PATTERN_KEYS = ["random", "nearly", "reversed", "few", "sorted"];
 const ALGORITHM_COMPLEXITY = {
   bubble: "O(n²)",
@@ -337,6 +350,60 @@ const ALGORITHM_COMPLEXITY = {
   quick: "O(n log n)",
   heap: "O(n log n)",
 };
+
+function rebuildAlgorithmIndexes() {
+  for (const key of Object.keys(ALGORITHMS)) delete ALGORITHMS[key];
+  for (const key of Object.keys(ALGO_BY_ID)) delete ALGO_BY_ID[key];
+  for (const key of Object.keys(ALGO_BY_NAME)) delete ALGO_BY_NAME[key];
+  for (const definition of ALGORITHM_DEFS) {
+    ALGORITHMS[definition.name] = definition.gen;
+    ALGO_BY_ID[definition.id] = definition;
+    ALGO_BY_NAME[definition.name] = definition;
+    if (definition.complexity) ALGORITHM_COMPLEXITY[definition.id] = definition.complexity;
+  }
+}
+rebuildAlgorithmIndexes();
+
+function registerAlgorithm(definition) {
+  if (!definition || typeof definition !== "object") {
+    throw new TypeError("registerAlgorithm expects an object");
+  }
+  const id = String(definition.id || "").toLowerCase();
+  if (!/^[a-z][a-z0-9-]{1,31}$/.test(id)) {
+    throw new Error("Algorithm id must be lowercase letters, digits or dashes");
+  }
+  if (ALGO_BY_ID[id]) throw new Error(`Algorithm "${id}" is already registered`);
+  if (!definition.name || typeof definition.name !== "string") {
+    throw new Error("Algorithm name is required");
+  }
+  if (typeof definition.gen !== "function") {
+    throw new Error("Algorithm gen must be a generator function");
+  }
+  if (!Array.isArray(definition.pseudocode) || !definition.pseudocode.length) {
+    throw new Error("Algorithm pseudocode must be a non-empty array");
+  }
+  const normalized = {
+    ...definition,
+    id,
+    name: definition.name.trim(),
+    pseudocode: definition.pseudocode.map(String),
+    complexity: definition.complexity || "",
+    category: definition.category || "Plugin",
+    plugin: true,
+  };
+  ALGORITHM_DEFS.push(normalized);
+  rebuildAlgorithmIndexes();
+  for (const select of [algoSelect, $("canvasAlgo"), $("classroomAlgo")]) {
+    if (!select || !select.children.length) continue;
+    if ([...select.children].some((option) => option.value === normalized.name)) continue;
+    const option = document.createElement("option");
+    option.value = normalized.name;
+    option.textContent = normalized.name;
+    select.appendChild(option);
+  }
+  return id;
+}
+
 const LAB_SIZES = [32, 64, 128, 256];
 const LARGE_SIZES = [500, 1000, 2000];
 const LARGE_MAX_VALUE = 100;
@@ -366,10 +433,10 @@ const FRAME_COLORS = {
 
 const I18N = {
   en: {
-    appTitle: "AlgoViz — Sorting Algorithm Visualizer",
+    appTitle: "AlgoViz - Algorithm Visualizer, Labs and Classroom",
     metaDescription:
-      "AlgoViz: interactive sorting visualizer with race mode, Big-O lab, 1,000+ element canvas, GIF export, pseudocode and zero dependencies.",
-    subtitle: "Step-by-step sorting algorithm visualizer · 100% offline",
+      "AlgoViz: interactive sorting visualizer with race mode, Big-O lab, pathfinding and DP labs, 1,000+ element canvas, GIF export, embeddable widget, classroom links and zero dependencies.",
+    subtitle: "Step-by-step algorithm visualizer · 100% offline",
     algorithm: "Algorithm",
     size: "Size",
     speed: "Speed",
@@ -426,7 +493,7 @@ const I18N = {
     "bench.thOpsRelative": "Operations (relative)",
     "bench.thTime": "Time (ms)",
     "bench.note":
-      "Data: {size} elements · pattern: {pattern}{edited}. The highlighted row has the fewest operations (deterministic). Time is the median of several runs and is indicative only. Theoretical order: O(n²) for Bubble/Selection/Insertion, O(n log n) for Merge/Quick/Heap.",
+      "Data: {size} elements · pattern: {pattern}{edited}. The highlighted row has the fewest operations (deterministic). Time is the median of several runs and is indicative only. Theoretical orders include plugin algorithms too; the Big-O Lab lists them all.",
     "bench.edited": " · manually edited",
     "bench.fastest": "Fastest time",
     footer: "AlgoViz · built with vanilla JavaScript, no dependencies and no network connection.",
@@ -448,7 +515,7 @@ const I18N = {
     "race.open": "🏁 Race",
     "race.title": "🏁 Race mode",
     "race.intro":
-      "Run all six algorithms on the same array. Each lane advances by the same number of operations, so the algorithm that needs fewer operations crosses the finish line sooner.",
+      "Run every available algorithm on the same array. Each lane advances by the same number of operations, so the algorithm that needs fewer operations crosses the finish line sooner.",
     "race.start": "Start race",
     "race.again": "Race again",
     "race.ready": "Ready.",
@@ -511,12 +578,62 @@ const I18N = {
     "challenge.correct": "Correct! It is {name}.",
     "challenge.wrong": "Not quite. It is {name}.",
     "challenge.shareCopied": "Challenge link copied!",
+    "docs.open": "📚 Algorithms",
+    "embed.open": "⧉ Embed",
+    "embed.title": "⧉ Embed AlgoViz",
+    "embed.intro":
+      "Copy an iframe or web component snippet. The embed keeps the current array, algorithm and language, works offline and does not load third-party code.",
+    "embed.codeLabel": "Embed code",
+    "embed.copy": "Copy embed code",
+    "embed.openFull": "Open the full AlgoViz app ↗",
+    "classroom.open": "🏫 Classroom",
+    "classroom.title": "🏫 Classroom mode",
+    "classroom.intro":
+      "Build a reproducible student link. Students open a preset assignment with the algorithm, size, pattern and seed locked, while play, step and speed stay available.",
+    "classroom.name": "Assignment title",
+    "classroom.create": "Create student link",
+    "classroom.copy": "Copy link",
+    "classroom.created": "Student link ready. Copy it to share.",
+    "classroom.linkLabel": "Student link",
+    "classroom.defaultTitle": "Sorting practice",
+    "classroom.bannerMeta": "{algorithm} · {size} elements · {pattern}",
+    "classroom.exit": "Exit classroom mode",
+    "explore.open": "🧭 Explore",
+    "explore.title": "🧭 Explore algorithms",
+    "explore.intro":
+      "Three interactive labs beyond sorting: pathfinding on a graph grid, the LCS dynamic programming table and a binary search tree.",
+    "explore.tabPath": "🧭 Pathfinding",
+    "explore.tabDp": "🧮 Dynamic programming",
+    "explore.tabDs": "🌳 Data structures",
+    "explore.algorithm": "Algorithm",
+    "explore.newMaze": "New maze",
+    "explore.run": "Run",
+    "explore.pause": "Pause",
+    "explore.pathLabel": "Pathfinding grid",
+    "explore.path.ready": "Choose an algorithm and run the search.",
+    "explore.path.running": "Exploring with {algorithm}…",
+    "explore.path.found": "Path found in {length} steps.",
+    "explore.path.blocked": "No path found. Generate another maze.",
+    "explore.dp.left": "String A",
+    "explore.dp.right": "String B",
+    "explore.dp.run": "Compute LCS",
+    "explore.dp.running": "Filling the table…",
+    "explore.dp.done": "Table complete.",
+    "explore.dp.result": "LCS length {length}: {sequence}",
+    "explore.bst.value": "Value",
+    "explore.bst.insert": "Insert",
+    "explore.bst.random": "Random tree",
+    "explore.bst.clear": "Clear",
+    "explore.bst.label": "Binary search tree diagram",
+    "explore.bst.empty": "The tree is empty. Insert a value.",
+    "explore.bst.traversal": "In-order: {values}",
+    "explore.bst.nodes": "{count} nodes",
   },
   es: {
-    appTitle: "AlgoViz — Visualizador de Algoritmos de Ordenamiento",
+    appTitle: "AlgoViz — Visualizador de Algoritmos, Laboratorios y Aula",
     metaDescription:
-      "AlgoViz: visualizador interactivo de ordenamiento con modo carrera, laboratorio Big-O, canvas para 1.000+ elementos, exportación GIF, pseudocódigo y cero dependencias.",
-    subtitle: "Visualizador paso a paso de algoritmos de ordenamiento · 100% offline",
+      "AlgoViz: visualizador interactivo con modo carrera, laboratorio Big-O, caminos y programación dinámica, canvas para 1.000+ elementos, exportación GIF, widget insertable, enlaces de aula y cero dependencias.",
+    subtitle: "Visualizador paso a paso de algoritmos · 100% offline",
     algorithm: "Algoritmo",
     size: "Tamaño",
     speed: "Velocidad",
@@ -574,7 +691,7 @@ const I18N = {
     "bench.thOpsRelative": "Operaciones (relativo)",
     "bench.thTime": "Tiempo (ms)",
     "bench.note":
-      "Datos: {size} elementos · patrón: {pattern}{edited}. La fila resaltada tiene el menor número de operaciones (métrica determinista). El tiempo es la mediana de varias ejecuciones y solo es orientativo. Orden teórico: O(n²) para Bubble/Selection/Insertion, O(n log n) para Merge/Quick/Heap.",
+      "Datos: {size} elementos · patrón: {pattern}{edited}. La fila resaltada tiene el menor número de operaciones (métrica determinista). El tiempo es la mediana de varias ejecuciones y solo es orientativo. Los órdenes teóricos incluyen también los algoritmos plugin; el laboratorio Big-O los muestra todos.",
     "bench.edited": " · datos editados a mano",
     "bench.fastest": "Tiempo más bajo",
     footer: "AlgoViz · implementado en JavaScript puro, sin dependencias ni conexión a internet.",
@@ -596,7 +713,7 @@ const I18N = {
     "race.open": "🏁 Carrera",
     "race.title": "🏁 Modo carrera",
     "race.intro":
-      "Ejecuta los seis algoritmos sobre el mismo array. Cada carril avanza la misma cantidad de operaciones, así que el algoritmo que necesita menos operaciones cruza antes la meta.",
+      "Ejecuta todos los algoritmos disponibles sobre el mismo array. Cada carril avanza la misma cantidad de operaciones, así que el algoritmo que necesita menos operaciones cruza antes la meta.",
     "race.start": "Iniciar carrera",
     "race.again": "Repetir carrera",
     "race.ready": "Listo.",
@@ -659,8 +776,66 @@ const I18N = {
     "challenge.correct": "¡Correcto! Es {name}.",
     "challenge.wrong": "Casi. Es {name}.",
     "challenge.shareCopied": "¡Enlace del reto copiado!",
+    "docs.open": "📚 Algoritmos",
+    "embed.open": "⧉ Insertar",
+    "embed.title": "⧉ Insertar AlgoViz",
+    "embed.intro":
+      "Copia un fragmento de iframe o de componente web. La integración conserva el array, el algoritmo y el idioma actuales, funciona offline y no carga código de terceros.",
+    "embed.codeLabel": "Código para insertar",
+    "embed.copy": "Copiar código",
+    "embed.openFull": "Abrir la aplicación completa ↗",
+    "classroom.open": "🏫 Aula",
+    "classroom.title": "🏫 Modo aula",
+    "classroom.intro":
+      "Crea un enlace reproducible para estudiantes. Abren una tarea con algoritmo, tamaño, patrón y semilla fijados, y mantienen reproducción, paso a paso y velocidad.",
+    "classroom.name": "Título de la tarea",
+    "classroom.create": "Crear enlace del estudiante",
+    "classroom.copy": "Copiar enlace",
+    "classroom.created": "Enlace listo. Cópialo para compartirlo.",
+    "classroom.linkLabel": "Enlace del estudiante",
+    "classroom.defaultTitle": "Práctica de ordenamiento",
+    "classroom.bannerMeta": "{algorithm} · {size} elementos · {pattern}",
+    "classroom.exit": "Salir del modo aula",
+    "explore.open": "🧭 Explorar",
+    "explore.title": "🧭 Explorar algoritmos",
+    "explore.intro":
+      "Tres laboratorios interactivos más allá del ordenamiento: búsqueda de caminos en una rejilla, tabla de programación dinámica para LCS y un árbol binario de búsqueda.",
+    "explore.tabPath": "🧭 Caminos",
+    "explore.tabDp": "🧮 Programación dinámica",
+    "explore.tabDs": "🌳 Estructuras de datos",
+    "explore.algorithm": "Algoritmo",
+    "explore.newMaze": "Nuevo laberinto",
+    "explore.run": "Ejecutar",
+    "explore.pause": "Pausar",
+    "explore.pathLabel": "Rejilla de búsqueda de caminos",
+    "explore.path.ready": "Elige un algoritmo y ejecuta la búsqueda.",
+    "explore.path.running": "Explorando con {algorithm}…",
+    "explore.path.found": "Camino encontrado en {length} pasos.",
+    "explore.path.blocked": "No hay camino. Genera otro laberinto.",
+    "explore.dp.left": "Cadena A",
+    "explore.dp.right": "Cadena B",
+    "explore.dp.run": "Calcular LCS",
+    "explore.dp.running": "Rellenando la tabla…",
+    "explore.dp.done": "Tabla completa.",
+    "explore.dp.result": "Longitud de LCS {length}: {sequence}",
+    "explore.bst.value": "Valor",
+    "explore.bst.insert": "Insertar",
+    "explore.bst.random": "Árbol aleatorio",
+    "explore.bst.clear": "Vaciar",
+    "explore.bst.label": "Diagrama del árbol binario de búsqueda",
+    "explore.bst.empty": "El árbol está vacío. Inserta un valor.",
+    "explore.bst.traversal": "In-orden: {values}",
+    "explore.bst.nodes": "{count} nodos",
   },
 };
+
+const LANGUAGE_NAMES = { en: "English", es: "Español" };
+const CUSTOM_LANGUAGES = PLUGIN_BUNDLE && PLUGIN_BUNDLE.languages ? PLUGIN_BUNDLE.languages : {};
+for (const [code, pack] of Object.entries(CUSTOM_LANGUAGES)) {
+  I18N[code] = { ...I18N.en, ...pack.strings };
+  LANGUAGE_NAMES[code] = pack.name || code;
+}
+const LANGUAGE_CODES = Object.keys(I18N);
 
 const state = {
   lang: "en",
@@ -668,6 +843,8 @@ const state = {
   showCode: true,
   sound: false,
   stateKey: "ready",
+  embed: false,
+  classroom: null,
 };
 
 function t(key, vars) {
@@ -680,8 +857,23 @@ function t(key, vars) {
 }
 
 function detectLang() {
-  const language = (typeof navigator !== "undefined" && navigator.language) || "en";
-  return String(language).toLowerCase().startsWith("es") ? "es" : "en";
+  const language = String(
+    (typeof navigator !== "undefined" && navigator.language) || "en",
+  ).toLowerCase();
+  const exact = LANGUAGE_CODES.find((code) => code.toLowerCase() === language);
+  if (exact) return exact;
+  const base = language.split("-")[0];
+  return LANGUAGE_CODES.find((code) => code.toLowerCase().split("-")[0] === base) || "en";
+}
+
+function normalizeLanguage(code) {
+  const value = String(code || "").toLowerCase();
+  return LANGUAGE_CODES.find((entry) => entry.toLowerCase() === value) || null;
+}
+
+function nextLanguage(code) {
+  const index = LANGUAGE_CODES.indexOf(code);
+  return LANGUAGE_CODES[(index + 1) % LANGUAGE_CODES.length] || "en";
 }
 
 /* --------------------------- Seeded generation --------------------------- */
@@ -717,6 +909,14 @@ function newSeed() {
 
 function sanitizeSeed(value) {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,32}$/.test(value) ? value : null;
+}
+
+function sanitizeLabel(value, fallback = "", maxLength = 60) {
+  const text = String(value || "")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, maxLength);
+  return text || fallback;
 }
 
 function clampInt(value, min, max) {
@@ -1575,9 +1775,12 @@ function parseUrlState() {
     pattern: PATTERN_KEYS.includes(pattern) ? pattern : null,
     seed: sanitizeSeed(params.get("seed")),
     values: parseUrlValues(params.get("values")),
-    lang: language === "es" || language === "en" ? language : null,
+    lang: normalizeLanguage(language),
     step: clampInt(params.get("step"), 0, 1_000_000),
     challenge: params.get("challenge") === "1",
+    embed: params.get("embed") === "1",
+    classroom: params.get("classroom") === "1",
+    preset: sanitizeLabel(params.get("preset"), ""),
   };
 }
 
@@ -1592,6 +1795,11 @@ function buildShareUrl() {
   params.set("lang", state.lang);
   if (baseEdited) params.set("values", baseArray.join("."));
   if (idx > 0) params.set("step", String(idx));
+  if (state.embed) params.set("embed", "1");
+  if (state.classroom) {
+    params.set("classroom", "1");
+    params.set("preset", state.classroom.title);
+  }
   const base = location.href.split(/[?#]/)[0];
   return `${base}?${params.toString()}`;
 }
@@ -2611,6 +2819,156 @@ function shareChallenge() {
   copyText(url, () => flashButton($("btnChallengeShare"), t("challenge.shareCopied")));
 }
 
+/* -------------------------- Embed and classroom -------------------------- */
+
+function currentAlgorithmId() {
+  const def = ALGO_BY_NAME[algoSelect.value];
+  return def ? def.id : "bubble";
+}
+
+function buildEmbedUrl() {
+  const params = new URLSearchParams();
+  params.set("embed", "1");
+  params.set("algo", currentAlgorithmId());
+  params.set("size", String(sizeSlider.value));
+  params.set("speed", String(speedSlider.value));
+  params.set("pattern", patternSelect.value);
+  params.set("seed", state.seed);
+  params.set("lang", state.lang);
+  if (baseEdited) params.set("values", baseArray.join("."));
+  if (idx > 0) params.set("step", String(idx));
+  return `${location.href.split(/[?#]/)[0]}?${params.toString()}`;
+}
+
+function escapeAttribute(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function buildEmbedSnippet() {
+  const url = buildEmbedUrl();
+  const escaped = escapeAttribute(url);
+  const componentBase = escapeAttribute(location.href.split(/[?#]/)[0]);
+  return [
+    `<!-- iframe -->`,
+    `<iframe src="${escaped}" width="100%" height="520" loading="lazy" title="AlgoViz" style="border:0;border-radius:16px"></iframe>`,
+    ``,
+    `<!-- web component (load embed.js once) -->`,
+    `<algoviz-embed src="${escaped}"></algoviz-embed>`,
+    `<script src="${componentBase.replace(/index\.html$/, "")}embed.js"></script>`,
+  ].join("\n");
+}
+
+function openEmbed() {
+  pause();
+  const code = $("embedCode");
+  if (code) code.value = buildEmbedSnippet();
+  openDialog($("embedDialog"));
+}
+
+function copyEmbed() {
+  const code = $("embedCode");
+  if (!code) return;
+  copyText(code.value, () => flashButton($("btnEmbedCopy"), t("copied")));
+}
+
+function buildClassroomUrl(options = {}) {
+  const def = ALGO_BY_ID[options.algoId] || ALGO_BY_NAME[algoSelect.value] || ALGO_BY_ID.bubble;
+  const params = new URLSearchParams();
+  params.set("classroom", "1");
+  params.set("preset", sanitizeLabel(options.title, t("classroom.defaultTitle")));
+  params.set("algo", def.id);
+  params.set("size", String(clampInt(options.size, 8, 120) ?? sizeSlider.value));
+  params.set("pattern", PATTERN_KEYS.includes(options.pattern) ? options.pattern : "random");
+  params.set("speed", String(clampInt(options.speed, 0, 100) ?? speedSlider.value));
+  params.set("seed", sanitizeSeed(options.seed) || state.seed || newSeed());
+  params.set("lang", state.lang);
+  return `${location.href.split(/[?#]/)[0]}?${params.toString()}`;
+}
+
+function updateClassroomBanner() {
+  const banner = $("classroomBanner");
+  if (!banner) return;
+  banner.hidden = !state.classroom;
+  if (!state.classroom) return;
+  const title = $("classroomBannerTitle");
+  if (title) title.textContent = state.classroom.title;
+  const meta = $("classroomBannerMeta");
+  if (meta) {
+    meta.textContent = t("classroom.bannerMeta", {
+      algorithm: algoSelect.value,
+      size: sizeSlider.value,
+      pattern: t(`pattern.${patternSelect.value}`),
+    });
+  }
+}
+
+function applyMode() {
+  if (typeof document === "undefined" || !document.body) return;
+  document.body.classList.toggle("embed-mode", state.embed);
+  document.body.classList.toggle("classroom-mode", Boolean(state.classroom));
+  for (const element of [algoSelect, sizeSlider, patternSelect]) {
+    if (element) element.disabled = Boolean(state.classroom);
+  }
+  updateClassroomBanner();
+  const openLink = $("embedOpen");
+  if (openLink) {
+    openLink.hidden = !state.embed;
+    if (state.embed) {
+      const url = new URL(location.href);
+      url.searchParams.delete("embed");
+      openLink.href = url.toString();
+    }
+  }
+}
+
+function openClassroom() {
+  pause();
+  const title = $("classroomTitle");
+  if (title) title.value = t("classroom.defaultTitle");
+  const algo = $("classroomAlgo");
+  if (algo) algo.value = algoSelect.value;
+  const size = $("classroomSize");
+  if (size) size.value = String(sizeSlider.value);
+  const pattern = $("classroomPattern");
+  if (pattern) pattern.value = patternSelect.value;
+  const link = $("classroomLink");
+  if (link) link.value = "";
+  const status = $("classroomStatus");
+  if (status) status.textContent = "";
+  openDialog($("classroomDialog"));
+}
+
+function createClassroomLink() {
+  const link = $("classroomLink");
+  if (!link) return;
+  const def = ALGO_BY_NAME[$("classroomAlgo").value];
+  link.value = buildClassroomUrl({
+    title: $("classroomTitle").value,
+    algoId: def ? def.id : currentAlgorithmId(),
+    size: $("classroomSize").value,
+    pattern: $("classroomPattern").value,
+    speed: speedSlider.value,
+    seed: state.seed,
+  });
+  const status = $("classroomStatus");
+  if (status) status.textContent = t("classroom.created");
+}
+
+function copyClassroomLink() {
+  const link = $("classroomLink");
+  if (link) copyText(link.value, () => flashButton($("btnClassroomCopy"), t("copied")));
+}
+
+function exitClassroom() {
+  state.classroom = null;
+  applyMode();
+  updateUrl();
+}
+
 /* ------------------------------- i18n UI --------------------------------- */
 
 function applyLanguage() {
@@ -2632,7 +2990,7 @@ function applyLanguage() {
   for (const option of patternSelect.children) {
     option.textContent = t(`pattern.${option.value}`);
   }
-  for (const select of [$("labPattern"), $("canvasPattern")]) {
+  for (const select of [$("labPattern"), $("canvasPattern"), $("classroomPattern")]) {
     if (!select) continue;
     for (const option of select.children) {
       option.textContent = t(`pattern.${option.value}`);
@@ -2650,10 +3008,11 @@ function applyLanguage() {
   }
   const langButton = $("btnLang");
   if (langButton) {
-    const targetLanguage = state.lang === "en" ? "ES" : "EN";
-    langButton.textContent = targetLanguage;
-    langButton.title = t("switchLanguage");
-    langButton.setAttribute("aria-label", `${t("switchLanguage")} (${targetLanguage})`);
+    const targetLanguage = nextLanguage(state.lang);
+    const targetLabel = LANGUAGE_NAMES[targetLanguage] || targetLanguage;
+    langButton.textContent = targetLanguage.toUpperCase();
+    langButton.title = `${t("switchLanguage")} (${targetLabel})`;
+    langButton.setAttribute("aria-label", `${t("switchLanguage")} (${targetLabel})`);
   }
   setState(state.stateKey);
   applySoundButton();
@@ -2675,11 +3034,15 @@ function applyLanguage() {
     if (largeButton)
       largeButton.textContent = t(largeRun.running ? "canvas.pause" : "canvas.start");
   }
+  updateClassroomBanner();
+  if (typeof document.dispatchEvent === "function" && typeof CustomEvent === "function") {
+    document.dispatchEvent(new CustomEvent("algoviz:language", { detail: { lang: state.lang } }));
+  }
   if (frames.length) render(frames[idx]);
 }
 
 function setLanguage(next) {
-  state.lang = next === "es" ? "es" : "en";
+  state.lang = normalizeLanguage(next) || "en";
   applyLanguage();
   savePrefs();
   scheduleUrlUpdate();
@@ -2791,6 +3154,12 @@ function bindEvents() {
   $("btnChallenge").addEventListener("click", () => openChallenge());
   $("btnChallengeAgain").addEventListener("click", () => openChallenge());
   $("btnChallengeShare").addEventListener("click", shareChallenge);
+  $("btnEmbed").addEventListener("click", openEmbed);
+  $("btnEmbedCopy").addEventListener("click", copyEmbed);
+  $("btnClassroom").addEventListener("click", openClassroom);
+  $("btnClassroomCreate").addEventListener("click", createClassroomLink);
+  $("btnClassroomCopy").addEventListener("click", copyClassroomLink);
+  $("btnExitClassroom").addEventListener("click", exitClassroom);
   $("btnSound").addEventListener("click", toggleSound);
   $("canvasSpeed").addEventListener("input", () => {
     $("canvasSpeedVal").textContent = $("canvasSpeed").value;
@@ -2805,7 +3174,7 @@ function bindEvents() {
     if (lastBigO) runBigO();
   });
   $("btnLang").addEventListener("click", () => {
-    setLanguage(state.lang === "en" ? "es" : "en");
+    setLanguage(nextLanguage(state.lang));
   });
   setupDialogs();
   $("toggleCode").addEventListener("change", () => {
@@ -2889,15 +3258,23 @@ function init() {
     ALGORITHM_DEFS.map((def) => def.name),
   );
   fillSelect($("canvasSize"), LARGE_SIZES);
+  fillSelect(
+    $("classroomAlgo"),
+    ALGORITHM_DEFS.map((def) => def.name),
+  );
+  fillSelect($("classroomSize"), [16, 24, 32, 40, 60, 80, 100, 120]);
+  fillSelect($("classroomPattern"), PATTERN_KEYS, (key) => t(`pattern.${key}`));
   $("canvasAlgo").value = "Quick Sort";
   $("canvasSize").value = "1000";
 
   const prefs = loadPrefs() || {};
   const url = parseUrlState();
-  state.lang = url.lang || (prefs.lang === "es" || prefs.lang === "en" ? prefs.lang : detectLang());
+  state.lang = url.lang || normalizeLanguage(prefs.lang) || detectLang();
   state.seed = url.seed || sanitizeSeed(prefs.seed) || newSeed();
   state.showCode = typeof prefs.showCode === "boolean" ? prefs.showCode : true;
   state.sound = prefs.sound === true;
+  state.embed = Boolean(url.embed);
+  state.classroom = url.classroom ? { title: url.preset || t("classroom.defaultTitle") } : null;
 
   const algoDef =
     (url.algo && ALGO_BY_ID[url.algo]) ||
@@ -2918,6 +3295,7 @@ function init() {
   codePanel.hidden = !state.showCode;
 
   applyLanguage();
+  applyMode();
 
   baseArray = url.values ? url.values.slice() : generateArray(size, pattern, state.seed);
   baseEdited = Boolean(url.values);
@@ -2932,7 +3310,7 @@ function init() {
   setupInstall();
   registerServiceWorker();
 
-  if (url.challenge) {
+  if (url.challenge && !url.classroom) {
     setTimeout(() => {
       openChallenge({
         algoId: url.algo,
@@ -2958,7 +3336,13 @@ if (typeof window !== "undefined") {
     benchmark: runBenchmark,
     nudgeBar,
     setLanguage,
+    registerAlgorithm,
     buildShareUrl,
+    buildEmbedUrl,
+    buildEmbedSnippet,
+    buildClassroomUrl,
+    openEmbed,
+    openClassroom,
     generateArray,
     prepareRace,
     computeBigO,
@@ -3000,6 +3384,15 @@ if (typeof window !== "undefined") {
     },
     get sound() {
       return state.sound;
+    },
+    get languageCodes() {
+      return LANGUAGE_CODES.slice();
+    },
+    get embed() {
+      return state.embed;
+    },
+    get classroom() {
+      return state.classroom ? { ...state.classroom } : null;
     },
   };
 }

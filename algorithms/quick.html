@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Sort — Guide | AlgoViz</title>
+    <meta name="description" content="Partition around a pivot and recurse on the two sides.">
+    <meta name="theme-color" content="#0f1220">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../docs.css">
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/algorithms/quick.html">
+    <link rel="alternate" hreflang="en" href="https://jmarc9901.github.io/algoviz/algorithms/quick.html">
+    <link rel="alternate" hreflang="es" href="https://jmarc9901.github.io/algoviz/algorithms/es/quick.html">
+    <link rel="alternate" hreflang="x-default" href="https://jmarc9901.github.io/algoviz/algorithms/quick.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Quick Sort — Guide | AlgoViz">
+    <meta property="og:description" content="Partition around a pivot and recurse on the two sides.">
+    <meta property="og:url" content="https://jmarc9901.github.io/algoviz/algorithms/quick.html">
+    <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quick Sort — Guide","description":"Partition around a pivot and recurse on the two sides.","inLanguage":"en","dateModified":"2026-12-09","author":{"@type":"Person","name":"Juan Marcos"},"publisher":{"@type":"Organization","name":"AlgoViz"},"mainEntityOfPage":"https://jmarc9901.github.io/algoviz/algorithms/quick.html","url":"https://jmarc9901.github.io/algoviz/algorithms/quick.html","about":{"@type":"Thing","name":"Quick Sort"},"isPartOf":{"@type":"WebSite","name":"AlgoViz","url":"https://jmarc9901.github.io/algoviz/"}}</script>
+  </head>
+  <body class="docs-body">
+    <header class="docs-header">
+      <a class="docs-brand" href="../index.html">⚡ AlgoViz</a>
+      <nav aria-label="Docs">
+        <a href="index.html">Algorithms</a>
+        <a href="../index.html">Open visualizer</a>
+        <a href="es/quick.html" lang="es">Español</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">⚡ AlgoViz</a>
+        <span aria-hidden="true">/</span>
+        <a href="index.html">Algorithms</a>
+        <span aria-hidden="true">/</span>
+        <span>Quick Sort</span>
+      </nav>
+      <article class="docs-article">
+        <p class="docs-kicker">Divide and conquer</p>
+        <h1>Quick Sort</h1>
+        <p class="docs-lead">Partition around a pivot and recurse on the two sides.</p>
+        <p class="docs-tagline">Fast in practice, cache-friendly and the basis of many libraries.</p>
+        <p>Quick Sort chooses a pivot, partitions the array so smaller values move left and larger values move right, then recurses on both sides. This visualizer uses the Lomuto partition with the last element as pivot.</p>
+        <p>The average case is O(n log n) with excellent constants and in-place partitioning. The worst case is O(n²), which happens when the pivot is consistently extreme; production implementations use randomized or median pivots.</p>
+
+        <h2>Complexity</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr></thead>
+            <tbody><tr>
+              <td>O(n log n)</td>
+              <td>O(n log n)</td>
+              <td>O(n²)</td>
+              <td>O(log n)</td>
+              <td>No</td>
+            </tr></tbody>
+          </table>
+        </div>
+
+        <h2>Pseudocode</h2>
+        <pre class="docs-code"><code>sort(lo, hi)
+  if lo ≥ hi: return
+  pivot ← a[hi]; i ← lo
+  for j ← lo to hi−1
+    if a[j] &lt; pivot then swap a[i], a[j]; i ← i+1
+  swap a[i], a[hi]
+  sort(lo, i−1)
+  sort(i+1, hi)
+return a</code></pre>
+
+        <div class="docs-columns">
+          <section>
+            <h2>When to use it</h2>
+            <ul><li>General-purpose in-memory sorting.</li><li>Performance-sensitive workloads with random pivots.</li><li>Teaching partitioning and recursion depth.</li></ul>
+          </section>
+          <section>
+            <h2>Watch out for</h2>
+            <ul><li>The naive last-element pivot degrades on sorted or reversed data.</li><li>Not stable, and worst-case recursion can be deep without randomization.</li></ul>
+          </section>
+        </div>
+
+        <p class="docs-cta">
+          <a class="primary-link" href="../?algo=quick&amp;lang=en">Try it in AlgoViz →</a>
+        </p>
+      </article>
+
+      <section class="docs-related">
+        <h2>Keep exploring</h2>
+        <div class="docs-cards">
+        <a class="docs-card" href="bubble.html">
+        <strong>Bubble Sort</strong>
+        <span>The approachable exchange sort: repeatedly swap adjacent out-of-order values.</span>
+      </a>
+        <a class="docs-card" href="selection.html">
+        <strong>Selection Sort</strong>
+        <span>Find the minimum of the unsorted suffix and place it at the front.</span>
+      </a>
+        <a class="docs-card" href="insertion.html">
+        <strong>Insertion Sort</strong>
+        <span>Build a sorted prefix by inserting each new value into place.</span>
+      </a>
+        </div>
+      </section>
+    </main>
+    <footer class="docs-footer">
+      <p>AlgoViz is an offline-first, zero-dependency visualizer. These pages are static and work without JavaScript.</p>
+      <p>Updated: 2026-12-09</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jmarc9901.github.io/algoviz/sitemap.xml

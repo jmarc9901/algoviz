@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gnome Sort — Guide | AlgoViz</title>
+    <meta name="description" content="An exchange sort that walks forward, and steps back after every swap.">
+    <meta name="theme-color" content="#0f1220">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../docs.css">
+    <link rel="canonical" href="https://jmarc9901.github.io/algoviz/algorithms/gnome.html">
+    <link rel="alternate" hreflang="en" href="https://jmarc9901.github.io/algoviz/algorithms/gnome.html">
+    <link rel="alternate" hreflang="es" href="https://jmarc9901.github.io/algoviz/algorithms/es/gnome.html">
+    <link rel="alternate" hreflang="x-default" href="https://jmarc9901.github.io/algoviz/algorithms/gnome.html">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Gnome Sort — Guide | AlgoViz">
+    <meta property="og:description" content="An exchange sort that walks forward, and steps back after every swap.">
+    <meta property="og:url" content="https://jmarc9901.github.io/algoviz/algorithms/gnome.html">
+    <meta property="og:image" content="https://jmarc9901.github.io/algoviz/screenshot.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Gnome Sort — Guide","description":"An exchange sort that walks forward, and steps back after every swap.","inLanguage":"en","dateModified":"2026-12-09","author":{"@type":"Person","name":"Juan Marcos"},"publisher":{"@type":"Organization","name":"AlgoViz"},"mainEntityOfPage":"https://jmarc9901.github.io/algoviz/algorithms/gnome.html","url":"https://jmarc9901.github.io/algoviz/algorithms/gnome.html","about":{"@type":"Thing","name":"Gnome Sort"},"isPartOf":{"@type":"WebSite","name":"AlgoViz","url":"https://jmarc9901.github.io/algoviz/"}}</script>
+  </head>
+  <body class="docs-body">
+    <header class="docs-header">
+      <a class="docs-brand" href="../index.html">⚡ AlgoViz</a>
+      <nav aria-label="Docs">
+        <a href="index.html">Algorithms</a>
+        <a href="../index.html">Open visualizer</a>
+        <a href="es/gnome.html" lang="es">Español</a>
+      </nav>
+    </header>
+    <main class="docs-main">
+      <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">⚡ AlgoViz</a>
+        <span aria-hidden="true">/</span>
+        <a href="index.html">Algorithms</a>
+        <span aria-hidden="true">/</span>
+        <span>Gnome Sort</span>
+      </nav>
+      <article class="docs-article">
+        <p class="docs-kicker">Exchange (plugin)</p>
+        <h1>Gnome Sort</h1>
+        <p class="docs-lead">An exchange sort that walks forward, and steps back after every swap.</p>
+        <p class="docs-tagline">A compact plugin example and a gentle introduction to adaptive sorting.</p>
+        <p>Gnome Sort compares the current value with its predecessor. If they are in order it advances; otherwise it swaps and steps back. It behaves like Insertion Sort implemented with adjacent swaps, without a separate inner loop.</p>
+        <p>This algorithm ships as a separate plugin file in the repository. It demonstrates how a contributor can add a generator, pseudocode and complexity metadata without changing the core engine.</p>
+
+        <h2>Complexity</h2>
+        <div class="docs-table-wrap">
+          <table class="docs-table">
+            <thead><tr><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr></thead>
+            <tbody><tr>
+              <td>O(n)</td>
+              <td>O(n²)</td>
+              <td>O(n²)</td>
+              <td>O(1)</td>
+              <td>Yes</td>
+            </tr></tbody>
+          </table>
+        </div>
+
+        <h2>Pseudocode</h2>
+        <pre class="docs-code"><code>i ← 1
+while i &lt; n
+  if i = 0 or a[i−1] ≤ a[i]
+    i ← i+1
+  else
+    swap a[i−1], a[i]
+    i ← i−1
+return a</code></pre>
+
+        <div class="docs-columns">
+          <section>
+            <h2>When to use it</h2>
+            <ul><li>Learning how plugins extend AlgoViz.</li><li>Showing why adaptive sorts slow down on reversed input.</li><li>A compact algorithm for tracing invariants.</li></ul>
+          </section>
+          <section>
+            <h2>Watch out for</h2>
+            <ul><li>Quadratic on average and worst case.</li><li>Many swaps make it slower than Insertion Sort in practice.</li></ul>
+          </section>
+        </div>
+
+        <p class="docs-cta">
+          <a class="primary-link" href="../?algo=gnome&amp;lang=en">Try it in AlgoViz →</a>
+        </p>
+      </article>
+
+      <section class="docs-related">
+        <h2>Keep exploring</h2>
+        <div class="docs-cards">
+        <a class="docs-card" href="bubble.html">
+        <strong>Bubble Sort</strong>
+        <span>The approachable exchange sort: repeatedly swap adjacent out-of-order values.</span>
+      </a>
+        <a class="docs-card" href="selection.html">
+        <strong>Selection Sort</strong>
+        <span>Find the minimum of the unsorted suffix and place it at the front.</span>
+      </a>
+        <a class="docs-card" href="insertion.html">
+        <strong>Insertion Sort</strong>
+        <span>Build a sorted prefix by inserting each new value into place.</span>
+      </a>
+        </div>
+      </section>
+    </main>
+    <footer class="docs-footer">
+      <p>AlgoViz is an offline-first, zero-dependency visualizer. These pages are static and work without JavaScript.</p>
+      <p>Updated: 2026-12-09</p>
+    </footer>
+  </body>
+</html>

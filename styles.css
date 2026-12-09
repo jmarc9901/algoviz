@@ -19,6 +19,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family:
@@ -895,6 +899,267 @@ footer {
   }
   .challenge-choices {
     grid-template-columns: 1fr;
+  }
+}
+
+/* --------------------- Phase 3: community and reach ---------------------- */
+
+a.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+a.ghost:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.classroom-banner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  font-size: 0.9rem;
+}
+.classroom-banner strong {
+  display: block;
+}
+.classroom-banner span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.classroom-banner button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.embed-open {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.5rem 1rem 0;
+  text-align: right;
+}
+.embed-open a {
+  color: var(--accent-2);
+  font-size: 0.85rem;
+}
+
+.code-output {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem;
+  background: #0b1020;
+  color: var(--accent-2);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.classroom-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.classroom-form .wide {
+  grid-column: 1 / -1;
+}
+.classroom-form label,
+.explore-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.classroom-form input,
+.classroom-form select,
+.explore-controls select,
+.explore-controls input[type="text"],
+.explore-controls input[type="number"] {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.classroom-form input:focus,
+.classroom-form select:focus,
+.explore-controls input:focus,
+.explore-controls select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.explore-modal {
+  width: min(1040px, calc(100vw - 2rem));
+}
+.explore-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.9rem;
+}
+.explore-tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding: 0.5rem 0.75rem;
+}
+.explore-tabs button[aria-selected="true"] {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--bg);
+}
+.explore-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.7rem;
+}
+.explore-controls label {
+  min-width: 120px;
+}
+.explore-controls input[type="range"] {
+  accent-color: var(--accent);
+}
+.lab-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #0b1020;
+}
+.dp-grid {
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #0b1020;
+}
+.dp-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+.dp-table th,
+.dp-table td {
+  min-width: 2.1rem;
+  height: 2rem;
+  padding: 0.15rem;
+  text-align: center;
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.dp-table th {
+  color: var(--muted);
+  background: #141a30;
+}
+.dp-table td {
+  background: #10162a;
+  color: var(--text);
+}
+.dp-table td.match {
+  background: color-mix(in srgb, var(--sorted) 35%, #10162a);
+}
+.dp-table td.top,
+.dp-table td.left {
+  background: color-mix(in srgb, var(--accent) 28%, #10162a);
+}
+.dp-table td.path {
+  background: color-mix(in srgb, var(--write) 45%, #10162a);
+  color: #111827;
+  font-weight: 700;
+}
+.explore-result {
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-height: 1.2rem;
+}
+
+body.embed-mode header,
+body.embed-mode footer,
+body.embed-mode .benchmark,
+body.embed-mode .code,
+body.embed-mode .classroom-banner,
+body.embed-mode .viz-hint,
+body.embed-mode #btnShare,
+body.embed-mode #btnExport,
+body.embed-mode #btnGif,
+body.embed-mode #btnRace,
+body.embed-mode #btnLab,
+body.embed-mode #btnCanvasLab,
+body.embed-mode #btnChallenge,
+body.embed-mode #btnExplore,
+body.embed-mode #btnClassroom,
+body.embed-mode #btnEmbed,
+body.embed-mode #btnInstall,
+body.embed-mode #docsLink,
+body.embed-mode .check {
+  display: none;
+}
+body.embed-mode main {
+  max-width: 100%;
+  padding-top: 0.5rem;
+}
+body.embed-mode .viz {
+  height: 300px;
+}
+body.embed-mode .viz-actions {
+  justify-content: flex-start;
+}
+
+body.classroom-mode #btnRace,
+body.classroom-mode #btnLab,
+body.classroom-mode #btnCanvasLab,
+body.classroom-mode #btnChallenge,
+body.classroom-mode #btnExplore,
+body.classroom-mode #btnClassroom,
+body.classroom-mode #btnEmbed,
+body.classroom-mode #docsLink,
+body.classroom-mode .benchmark {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .classroom-form {
+    grid-template-columns: 1fr;
+  }
+  .classroom-form .wide {
+    grid-column: auto;
+  }
+  .explore-controls label,
+  .explore-controls button {
+    flex: 1 1 140px;
+  }
+  .explore-tabs button {
+    flex: 1 1 auto;
+  }
+  .dp-table th,
+  .dp-table td {
+    min-width: 1.7rem;
   }
 }
 

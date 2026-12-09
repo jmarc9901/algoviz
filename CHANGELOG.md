@@ -5,13 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-08
 
-### Planned
+### Added
 
-- Embeddable iframe / web component and a plugin API for new algorithms.
-- Pathfinding, graph and data-structure visualizations.
-- Per-algorithm documentation pages and classroom presets.
+- Embeddable widget: `?embed=1` compact layout, a copy-ready iframe snippet and the `<algoviz-embed>` custom element from `embed.js` (plus an `embed.html` playground).
+- Plugin API in `plugin-api.js` loaded before `app.js`: validated algorithm registration, frame helpers, language-pack registration and the bundled `plugins/gnome-sort.js` example.
+- Explore labs for three additional algorithm families: BFS/DFS/Dijkstra/A* pathfinding on a deterministic maze, LCS dynamic programming with an animated table, and a binary search tree with insertion and traversals.
+- Classroom mode: teacher presets, locked algorithm/size/pattern, reproducible student links (`classroom=1&preset=…`) and an exit control.
+- Static English and Spanish algorithm guides under `algorithms/`, with canonical URLs, `hreflang`, Open Graph/TechArticle metadata, complexity tables, pseudocode, use cases, pitfalls and demo links.
+- Generated `sitemap.xml`, `robots.txt` and a `docs` npm script.
+- Community translation packs through `AlgoVizPlugins.registerLanguage`, per-key English fallback and `?lang=` support for any registered code.
+- Explore, Embed and Classroom dialogs with responsive layouts, ARIA labels and dark-theme styling.
+- Tests for plugin registration, language packs, embed/classroom URLs, lab pure functions, generated docs, sitemap and Phase 3 UI wiring; the suite now has 35 tests.
+
+### Changed
+
+- Algorithm select, racing, Big-O Lab, benchmark, challenge choices and docs links now use every registered algorithm instead of a fixed list of six.
+- Language cycling and `?lang=` detection now use the language registry, while preserving the English → Spanish default behavior.
+- The service-worker cache and static build now include `labs.js`, `plugin-api.js`, the bundled plugin, `embed.js`, `embed.html`, `docs.css`, language packs and all generated guide pages. Cache bumped to `algoviz-v1.3.0`.
+- Package metadata, manifest, app metadata and both READMEs describe the Phase 3 features; version bumped to `1.3.0`.
+- Desktop and mobile screenshots were refreshed for the Phase 3 control bar and responsive layout.
+- `npm run build` now regenerates documentation before copying the static site.
+
+### Fixed
+
+- Hidden dialogs, classroom banner and embed link no longer leak into the layout when `[hidden]` is set.
+- Offline navigation caches the exact visited page and falls back to the app shell only when necessary.
+- Generated guide links use correct relative paths for the English/Spanish indexes, language switch, breadcrumbs and demo CTA.
 
 ## [1.2.0] — 2026-12-07
 

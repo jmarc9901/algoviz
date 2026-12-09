@@ -1,14 +1,36 @@
 /* AlgoViz service worker: offline-first app shell with background updates. */
-const CACHE = "algoviz-v1.2.0";
+const CACHE = "algoviz-v1.3.0";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./docs.css",
   "./app.js",
+  "./labs.js",
+  "./plugin-api.js",
+  "./plugins/gnome-sort.js",
+  "./embed.js",
+  "./embed.html",
   "./favicon.svg",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
+  "./algorithms/index.html",
+  "./algorithms/es/index.html",
+  "./algorithms/bubble.html",
+  "./algorithms/selection.html",
+  "./algorithms/insertion.html",
+  "./algorithms/merge.html",
+  "./algorithms/quick.html",
+  "./algorithms/heap.html",
+  "./algorithms/gnome.html",
+  "./algorithms/es/bubble.html",
+  "./algorithms/es/selection.html",
+  "./algorithms/es/insertion.html",
+  "./algorithms/es/merge.html",
+  "./algorithms/es/quick.html",
+  "./algorithms/es/heap.html",
+  "./algorithms/es/gnome.html",
 ];
 
 self.addEventListener("install", (event) => {
@@ -43,10 +65,14 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match("./index.html").then((cached) => cached || caches.match("./"))),
+        .catch(() =>
+          caches
+            .match(request)
+            .then((cached) => cached || caches.match("./index.html") || caches.match("./")),
+        ),
     );
     return;
   }

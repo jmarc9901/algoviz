@@ -29,6 +29,36 @@ export default [
         requestAnimationFrame: "readonly",
         cancelAnimationFrame: "readonly",
         Blob: "readonly",
+        CustomEvent: "readonly",
+      },
+    },
+  },
+  {
+    files: ["labs.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "script",
+      globals: {
+        document: "readonly",
+        window: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+      },
+    },
+  },
+  {
+    files: ["embed.js"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "script",
+      globals: {
+        document: "readonly",
+        location: "readonly",
+        URL: "readonly",
+        HTMLElement: "readonly",
+        customElements: "readonly",
       },
     },
   },

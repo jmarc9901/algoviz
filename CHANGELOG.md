@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - CI and GitHub Pages deployment now run the test suite correctly on Node 22 by discovering `tests/*.test.mjs` with `scripts/test.mjs` instead of passing a directory to `node --test`.
+- The Pages workflow now enables GitHub Pages automatically when the repository has no Pages site configured.
 - The service-worker cache was bumped to `algoviz-v1.3.1`.
 
 ### Changed

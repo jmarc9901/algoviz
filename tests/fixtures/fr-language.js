@@ -4,7 +4,7 @@
   global.AlgoVizPlugins.registerLanguage("fr", {
     name: "Français",
     strings: {
-      play: "▶ Lire",
+      play: "Lire",
       language: "Langue",
       "stat.comparisons": "Comparaisons",
       subtitle: "Visualiseur d'algorithmes pas à pas · 100 % hors ligne",

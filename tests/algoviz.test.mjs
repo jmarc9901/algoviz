@@ -226,7 +226,7 @@ test("language toggle updates UI strings and re-renders the benchmark", () => {
   assert.equal(app.lang, "en");
   assert.equal(app.documentLang, "en");
   assert.equal(getEl("statState").textContent, "ready");
-  assert.equal(getEl("btnPlay").textContent, "▶ Play");
+  assert.equal(getEl("btnPlay").textContent, "Play");
 
   getEl("pattern").value = "sorted";
   app.reset();
@@ -237,7 +237,7 @@ test("language toggle updates UI strings and re-renders the benchmark", () => {
   assert.equal(app.lang, "es");
   assert.equal(app.documentLang, "es");
   assert.equal(getEl("statState").textContent, "listo");
-  assert.equal(getEl("btnPlay").textContent, "▶ Reproducir");
+  assert.equal(getEl("btnPlay").textContent, "Reproducir");
   assert.equal(getEl("btnLang").textContent, "EN");
   assert.equal(getEl("btnLang")._attributes["aria-label"], "Cambiar idioma (English)");
   assert.equal(getEl("viz").children[0]._attributes["aria-label"], "Barra 1");
@@ -258,10 +258,10 @@ test("plugin API registers separate algorithm files and community language packs
 
   assert.ok(app.languageCodes.includes("fr"));
   assert.equal(app.lang, "fr");
-  assert.equal(app.t("play"), "▶ Lire");
+  assert.equal(app.t("play"), "Lire");
   assert.equal(app.documentLang, "fr");
   app.setLanguage("en");
-  assert.equal(app.t("play"), "▶ Play");
+  assert.equal(app.t("play"), "Play");
 });
 
 test("runtime algorithm registration updates every algorithm picker", () => {

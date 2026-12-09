@@ -42,4 +42,9 @@ test("documentation index, sitemap and robots.txt expose every algorithm", () =>
   }
   assert.match(sitemap, /\/embed\.html/);
   assert.match(robots, /Sitemap: https:\/\/jmarc9901\.github\.io\/algoviz\/sitemap\.xml/);
+  const article = readFileSync("algorithms/bubble.html", "utf8");
+  assert.match(article, /Juan Marcos Bravo Medina/);
+  assert.match(article, /https:\/\/linktr\.ee\/iam_jmarc/);
+  assert.match(article, /data-icon="bolt"/);
+  assert.match(article, /rel="me noopener noreferrer"/);
 });

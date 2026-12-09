@@ -11,7 +11,7 @@ const today = new Date().toISOString().slice(0, 10);
 const text = {
   en: {
     lang: "en",
-    brand: "⚡ AlgoViz",
+    brand: "AlgoViz",
     docs: "Algorithms",
     home: "Open visualizer",
     language: "Español",
@@ -40,13 +40,15 @@ const text = {
     updated: "Updated",
     footer:
       "AlgoViz is an offline-first, zero-dependency visualizer. These pages are static and work without JavaScript.",
+    credit: "Created by",
+    social: "All my links",
     breadcrumb: "Algorithms",
     article: "Guide",
     demoHint: "Interactive demo:",
   },
   es: {
     lang: "es",
-    brand: "⚡ AlgoViz",
+    brand: "AlgoViz",
     docs: "Algoritmos",
     home: "Abrir visualizador",
     language: "English",
@@ -75,6 +77,8 @@ const text = {
     updated: "Actualizado",
     footer:
       "AlgoViz es un visualizador offline y sin dependencias. Estas páginas son estáticas y funcionan sin JavaScript.",
+    credit: "Creado por",
+    social: "Todos mis enlaces",
     breadcrumb: "Algoritmos",
     article: "Guía",
     demoHint: "Demo interactiva:",
@@ -122,6 +126,8 @@ function layoutHead({ lang, title, description, canonical, alternates, prefix, s
     <meta name="description" content="${escapeHtml(description)}">
     <meta name="theme-color" content="#0f1220">
     <meta name="color-scheme" content="dark">
+    <meta name="author" content="Juan Marcos Bravo Medina (JMarc)">
+    <link rel="me" href="https://linktr.ee/iam_jmarc">
     <link rel="icon" href="${prefix}favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="${prefix}styles.css">
     <link rel="stylesheet" href="${prefix}docs.css">
@@ -143,7 +149,7 @@ function layoutHead({ lang, title, description, canonical, alternates, prefix, s
 function nav(lang, id) {
   const copy = text[lang];
   return `<header class="docs-header">
-      <a class="docs-brand" href="${rootHref(lang)}">${copy.brand}</a>
+      <a class="docs-brand" href="${rootHref(lang)}" data-icon="bolt">${copy.brand}</a>
       <nav aria-label="Docs">
         <a href="index.html">${copy.docs}</a>
         <a href="${rootHref(lang)}">${copy.home}</a>
@@ -153,9 +159,16 @@ function nav(lang, id) {
 }
 
 function footer(lang) {
+  const copy = text[lang];
   return `<footer class="docs-footer">
-      <p>${text[lang].footer}</p>
-      <p>${text[lang].updated}: ${today}</p>
+      <p>${copy.footer}</p>
+      <p class="docs-credit">${copy.credit}
+        <a href="https://linktr.ee/iam_jmarc" target="_blank" rel="me noopener noreferrer">Juan Marcos Bravo Medina <span class="author-tag">JMarc</span><span class="inline-icon" data-icon="external" aria-hidden="true"></span></a>
+      </p>
+      <p class="docs-social">
+        <a href="https://linktr.ee/iam_jmarc" target="_blank" rel="me noopener noreferrer" data-icon="link">${copy.social}<span class="inline-icon" data-icon="external" aria-hidden="true"></span></a>
+      </p>
+      <p>${copy.updated}: ${today}</p>
     </footer>`;
 }
 
@@ -185,7 +198,12 @@ function articlePage(algorithm, lang) {
     description: content.summary,
     inLanguage: lang,
     dateModified: today,
-    author: { "@type": "Person", name: "Juan Marcos" },
+    author: {
+      "@type": "Person",
+      name: "Juan Marcos Bravo Medina",
+      alternateName: "JMarc",
+      url: "https://linktr.ee/iam_jmarc",
+    },
     publisher: { "@type": "Organization", name: "AlgoViz" },
     mainEntityOfPage: canonical,
     url: canonical,
@@ -280,6 +298,12 @@ function indexPage(lang) {
     inLanguage: lang,
     dateModified: today,
     url: canonical,
+    author: {
+      "@type": "Person",
+      name: "Juan Marcos Bravo Medina",
+      alternateName: "JMarc",
+      url: "https://linktr.ee/iam_jmarc",
+    },
     isPartOf: { "@type": "WebSite", name: "AlgoViz", url: `${site}/` },
   };
   const cards = algorithms

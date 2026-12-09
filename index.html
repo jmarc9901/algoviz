@@ -12,10 +12,12 @@
     <meta name="theme-color" content="#0f1220" />
     <meta name="color-scheme" content="dark" />
     <meta name="application-name" content="AlgoViz" />
+    <meta name="author" content="Juan Marcos Bravo Medina (JMarc)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="AlgoViz" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="me" href="https://linktr.ee/iam_jmarc" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="canonical" href="https://jmarc9901.github.io/algoviz/" />
@@ -45,6 +47,12 @@
         "operatingSystem": "Any",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
         "description": "Zero-dependency algorithm visualizer with sorting, racing, Big-O labs, pathfinding, dynamic programming, data structures, embeds and classroom links.",
+        "author": {
+          "@type": "Person",
+          "name": "Juan Marcos Bravo Medina",
+          "alternateName": "JMarc",
+          "url": "https://linktr.ee/iam_jmarc"
+        },
         "isAccessibleForFree": true
       }
     </script>
@@ -55,10 +63,16 @@
     <a class="skip-link" href="#viz" data-i18n="skip">Skip to visualization</a>
 
     <header>
-      <button id="btnLang" class="lang-btn" type="button" aria-label="Switch language (ES)">
+      <button
+        id="btnLang"
+        class="lang-btn"
+        type="button"
+        aria-label="Switch language (ES)"
+        data-icon="globe"
+      >
         ES
       </button>
-      <h1>⚡ AlgoViz</h1>
+      <h1 data-icon="bolt">AlgoViz</h1>
       <p class="subtitle" data-i18n="subtitle">Step-by-step algorithm visualizer · 100% offline</p>
     </header>
 
@@ -73,7 +87,9 @@
     </section>
 
     <div id="embedOpen" class="embed-open" hidden>
-      <a href="index.html" data-i18n="embed.openFull">Open the full AlgoViz app ↗</a>
+      <a href="index.html" data-i18n="embed.openFull" data-icon="external">
+        Open the full AlgoViz app
+      </a>
     </div>
 
     <main>
@@ -96,9 +112,24 @@
           <select id="pattern"></select>
         </label>
         <div class="buttons">
-          <button id="btnGen" class="primary" type="button" data-i18n="generate">Generate</button>
-          <button id="btnPlay" type="button" title="Play or pause" data-i18n-title="tooltip.play">
-            ▶ Play
+          <button
+            id="btnGen"
+            class="primary"
+            type="button"
+            data-i18n="generate"
+            data-icon="sparkles"
+          >
+            Generate
+          </button>
+          <button
+            id="btnPlay"
+            type="button"
+            title="Play or pause"
+            data-i18n-title="tooltip.play"
+            data-i18n="play"
+            data-icon="play"
+          >
+            Play
           </button>
           <button
             id="btnBack"
@@ -106,8 +137,9 @@
             title="Previous frame"
             data-i18n="back"
             data-i18n-title="tooltip.back"
+            data-icon="back"
           >
-            ◀ Back
+            Back
           </button>
           <button
             id="btnStep"
@@ -115,10 +147,11 @@
             title="Next frame"
             data-i18n="stepButton"
             data-i18n-title="tooltip.step"
+            data-icon="step"
           >
             Step
           </button>
-          <button id="btnReset" type="button" data-i18n="reset">Reset</button>
+          <button id="btnReset" type="button" data-i18n="reset" data-icon="reset">Reset</button>
         </div>
       </section>
 
@@ -186,31 +219,73 @@
         data-i18n-aria="viz.label"
       ></section>
       <p id="vizDesc" class="sr-only"></p>
-      <p class="viz-hint" data-i18n="hint">
-        💡 Drag any bar up or down to edit its value. With the visualization focused, use ←/→ to
-        pick a bar and ↑/↓ to change it.
+      <p class="viz-hint" data-i18n="hint" data-icon="info">
+        Drag any bar up or down to edit its value. With the visualization focused, use ←/→ to pick a
+        bar and ↑/↓ to change it.
       </p>
       <div class="viz-actions">
-        <button id="btnShare" class="ghost" type="button" data-i18n="share">🔗 Share</button>
-        <button id="btnExport" class="ghost" type="button" data-i18n="exportPng">⬇ PNG</button>
-        <button id="btnGif" class="ghost" type="button" data-i18n="exportGif">🎞 GIF</button>
-        <button id="btnRace" class="ghost" type="button" data-i18n="race.open">🏁 Race</button>
-        <button id="btnLab" class="ghost" type="button" data-i18n="lab.open">📈 Big-O Lab</button>
-        <button id="btnCanvasLab" class="ghost" type="button" data-i18n="canvas.open">
-          ⚡ 1,000+
+        <button id="btnShare" class="ghost" type="button" data-i18n="share" data-icon="share">
+          Share
         </button>
-        <button id="btnChallenge" class="ghost" type="button" data-i18n="challenge.open">
-          🎯 Challenge
+        <button id="btnExport" class="ghost" type="button" data-i18n="exportPng" data-icon="image">
+          PNG
         </button>
-        <button id="btnExplore" class="ghost" type="button" data-i18n="explore.open">
-          🧭 Explore
+        <button id="btnGif" class="ghost" type="button" data-i18n="exportGif" data-icon="film">
+          GIF
         </button>
-        <button id="btnClassroom" class="ghost" type="button" data-i18n="classroom.open">
-          🏫 Classroom
+        <button id="btnRace" class="ghost" type="button" data-i18n="race.open" data-icon="flag">
+          Race
         </button>
-        <button id="btnEmbed" class="ghost" type="button" data-i18n="embed.open">⧉ Embed</button>
-        <a id="docsLink" class="ghost docs-link" href="algorithms/index.html" data-i18n="docs.open">
-          📚 Algorithms
+        <button id="btnLab" class="ghost" type="button" data-i18n="lab.open" data-icon="chart">
+          Big-O Lab
+        </button>
+        <button
+          id="btnCanvasLab"
+          class="ghost"
+          type="button"
+          data-i18n="canvas.open"
+          data-icon="bolt"
+        >
+          1,000+
+        </button>
+        <button
+          id="btnChallenge"
+          class="ghost"
+          type="button"
+          data-i18n="challenge.open"
+          data-icon="target"
+        >
+          Challenge
+        </button>
+        <button
+          id="btnExplore"
+          class="ghost"
+          type="button"
+          data-i18n="explore.open"
+          data-icon="compass"
+        >
+          Explore
+        </button>
+        <button
+          id="btnClassroom"
+          class="ghost"
+          type="button"
+          data-i18n="classroom.open"
+          data-icon="graduation"
+        >
+          Classroom
+        </button>
+        <button id="btnEmbed" class="ghost" type="button" data-i18n="embed.open" data-icon="code">
+          Embed
+        </button>
+        <a
+          id="docsLink"
+          class="ghost docs-link"
+          href="algorithms/index.html"
+          data-i18n="docs.open"
+          data-icon="book"
+        >
+          Algorithms
         </a>
         <button
           id="btnSound"
@@ -218,11 +293,19 @@
           type="button"
           aria-pressed="false"
           data-i18n="soundOff"
+          data-icon="volume-off"
         >
-          🔇 Sound
+          Sound
         </button>
-        <button id="btnInstall" class="ghost" type="button" hidden data-i18n="install">
-          ⬇ Install
+        <button
+          id="btnInstall"
+          class="ghost"
+          type="button"
+          hidden
+          data-i18n="install"
+          data-icon="download"
+        >
+          Install
         </button>
         <label class="check">
           <input type="checkbox" id="toggleCode" checked />
@@ -233,7 +316,7 @@
       <!-- Pseudocode + variables -->
       <section class="code card" id="codePanel">
         <div class="code-head">
-          <h2 data-i18n="pseudocode">Pseudocode</h2>
+          <h2 data-i18n="pseudocode" data-icon="code">Pseudocode</h2>
           <span id="codeAlgo" class="code-algo"></span>
         </div>
         <div class="code-grid">
@@ -248,44 +331,80 @@
       <!-- Benchmark -->
       <section class="benchmark card">
         <div class="bench-head">
-          <h2 data-i18n="bench.title">📊 Benchmark</h2>
+          <h2 data-i18n="bench.title" data-icon="chart">Benchmark</h2>
           <p data-i18n="bench.intro">
             Run every algorithm on the same data and compare operations and time.
           </p>
         </div>
-        <button id="btnBench" class="primary" type="button" data-i18n="bench.compare">
+        <button
+          id="btnBench"
+          class="primary"
+          type="button"
+          data-i18n="bench.compare"
+          data-icon="chart"
+        >
           Compare algorithms
         </button>
         <div id="benchResults"></div>
       </section>
     </main>
 
-    <footer>
+    <footer class="site-footer">
+      <p class="footer-credit">
+        <span data-i18n="credit">Created by</span>
+        <a
+          class="author-link"
+          href="https://linktr.ee/iam_jmarc"
+          target="_blank"
+          rel="me noopener noreferrer"
+        >
+          <span>Juan Marcos Bravo Medina</span>
+          <span class="author-tag">JMarc</span>
+          <span class="inline-icon" data-icon="external" aria-hidden="true"></span>
+        </a>
+      </p>
       <p data-i18n="footer">
         AlgoViz · built with vanilla JavaScript, no dependencies and no network connection.
+      </p>
+      <p class="footer-social">
+        <a
+          class="social-link"
+          href="https://linktr.ee/iam_jmarc"
+          target="_blank"
+          rel="me noopener noreferrer"
+          data-icon="link"
+        >
+          <span data-i18n="social.links">All my links</span>
+          <span class="inline-icon" data-icon="external" aria-hidden="true"></span>
+        </a>
       </p>
     </footer>
 
     <!-- Racing mode -->
     <dialog id="raceDialog" class="modal" aria-labelledby="raceTitle">
       <div class="modal-head">
-        <h2 id="raceTitle" data-i18n="race.title">🏁 Race mode</h2>
+        <h2 id="raceTitle" data-i18n="race.title" data-icon="flag">Race mode</h2>
         <button
           class="modal-close"
           type="button"
           data-close-dialog="raceDialog"
           aria-label="Close"
           data-i18n-aria="close"
-        >
-          ×
-        </button>
+          data-icon="close"
+        ></button>
       </div>
       <p class="modal-intro" data-i18n="race.intro">
         Run every available algorithm on the same array. Each lane advances by the same number of
         operations, so the algorithm that needs fewer operations crosses the finish line sooner.
       </p>
       <div class="modal-actions">
-        <button id="btnRaceStart" class="primary" type="button" data-i18n="race.start">
+        <button
+          id="btnRaceStart"
+          class="primary"
+          type="button"
+          data-i18n="race.start"
+          data-icon="flag"
+        >
           Start race
         </button>
         <span id="raceStatus" class="modal-status" role="status"></span>
@@ -297,16 +416,15 @@
     <!-- Big-O Lab -->
     <dialog id="labDialog" class="modal" aria-labelledby="labTitle">
       <div class="modal-head">
-        <h2 id="labTitle" data-i18n="lab.title">📈 Big-O Lab</h2>
+        <h2 id="labTitle" data-i18n="lab.title" data-icon="chart">Big-O Lab</h2>
         <button
           class="modal-close"
           type="button"
           data-close-dialog="labDialog"
           aria-label="Close"
           data-i18n-aria="close"
-        >
-          ×
-        </button>
+          data-icon="close"
+        ></button>
       </div>
       <p class="modal-intro" data-i18n="lab.intro">
         Measure the same algorithms at several input sizes and fit their empirical growth on a
@@ -324,7 +442,9 @@
             <option value="time" data-i18n="lab.metricTime">Time (median ± 95% CI)</option>
           </select>
         </label>
-        <button id="btnLabRun" class="primary" type="button" data-i18n="lab.run">Run lab</button>
+        <button id="btnLabRun" class="primary" type="button" data-i18n="lab.run" data-icon="play">
+          Run lab
+        </button>
         <span id="labStatus" class="modal-status" role="status"></span>
       </div>
       <div class="lab-chart">
@@ -343,16 +463,15 @@
     <!-- Large-array canvas renderer -->
     <dialog id="canvasDialog" class="modal" aria-labelledby="canvasTitle">
       <div class="modal-head">
-        <h2 id="canvasTitle" data-i18n="canvas.title">⚡ 1,000+ elements</h2>
+        <h2 id="canvasTitle" data-i18n="canvas.title" data-icon="bolt">1,000+ elements</h2>
         <button
           class="modal-close"
           type="button"
           data-close-dialog="canvasDialog"
           aria-label="Close"
           data-i18n-aria="close"
-        >
-          ×
-        </button>
+          data-icon="close"
+        ></button>
       </div>
       <p class="modal-intro" data-i18n="canvas.intro">
         A streaming canvas renderer for large arrays. Frames are generated lazily instead of being
@@ -375,10 +494,18 @@
           <span><span data-i18n="speed">Speed</span> <span id="canvasSpeedVal">60</span></span>
           <input type="range" id="canvasSpeed" min="0" max="100" value="60" />
         </label>
-        <button id="btnCanvasStart" class="primary" type="button" data-i18n="canvas.start">
+        <button
+          id="btnCanvasStart"
+          class="primary"
+          type="button"
+          data-i18n="canvas.start"
+          data-icon="play"
+        >
           Start
         </button>
-        <button id="btnCanvasReset" type="button" data-i18n="canvas.reset">Reset</button>
+        <button id="btnCanvasReset" type="button" data-i18n="canvas.reset" data-icon="reset">
+          Reset
+        </button>
       </div>
       <canvas
         id="largeCanvas"
@@ -395,16 +522,17 @@
     <!-- Challenge / quiz -->
     <dialog id="challengeDialog" class="modal" aria-labelledby="challengeTitle">
       <div class="modal-head">
-        <h2 id="challengeTitle" data-i18n="challenge.title">🎯 Which algorithm is this?</h2>
+        <h2 id="challengeTitle" data-i18n="challenge.title" data-icon="target">
+          Which algorithm is this?
+        </h2>
         <button
           class="modal-close"
           type="button"
           data-close-dialog="challengeDialog"
           aria-label="Close"
           data-i18n-aria="close"
-        >
-          ×
-        </button>
+          data-icon="close"
+        ></button>
       </div>
       <p class="modal-intro" data-i18n="challenge.intro">
         Watch the animation and guess the algorithm. Then share the challenge with a friend.
@@ -413,10 +541,10 @@
       <div id="challengeChoices" class="challenge-choices"></div>
       <p id="challengeResult" class="challenge-result" role="status" aria-live="polite"></p>
       <div class="modal-actions">
-        <button id="btnChallengeAgain" type="button" data-i18n="challenge.again">
+        <button id="btnChallengeAgain" type="button" data-i18n="challenge.again" data-icon="reset">
           New challenge
         </button>
-        <button id="btnChallengeShare" type="button" data-i18n="challenge.share">
+        <button id="btnChallengeShare" type="button" data-i18n="challenge.share" data-icon="share">
           Share challenge
         </button>
       </div>
@@ -425,16 +553,15 @@
     <!-- Embed generator -->
     <dialog id="embedDialog" class="modal" aria-labelledby="embedTitle">
       <div class="modal-head">
-        <h2 id="embedTitle" data-i18n="embed.title">⧉ Embed AlgoViz</h2>
+        <h2 id="embedTitle" data-i18n="embed.title" data-icon="code">Embed AlgoViz</h2>
         <button
           class="modal-close"
           type="button"
           data-close-dialog="embedDialog"
           aria-label="Close"
           data-i18n-aria="close"
-        >
-          ×
-        </button>
+          data-icon="close"
+        ></button>
       </div>
       <p class="modal-intro" data-i18n="embed.intro">
         Copy an iframe or web component snippet. The embed keeps the current array, algorithm and
@@ -450,7 +577,13 @@
         data-i18n-aria="embed.codeLabel"
       ></textarea>
       <div class="modal-actions">
-        <button id="btnEmbedCopy" class="primary" type="button" data-i18n="embed.copy">
+        <button
+          id="btnEmbedCopy"
+          class="primary"
+          type="button"
+          data-i18n="embed.copy"
+          data-icon="copy"
+        >
           Copy embed code
         </button>
       </div>
@@ -459,16 +592,17 @@
     <!-- Classroom mode -->
     <dialog id="classroomDialog" class="modal" aria-labelledby="classroomTitleDialog">
       <div class="modal-head">
-        <h2 id="classroomTitleDialog" data-i18n="classroom.title">🏫 Classroom mode</h2>
+        <h2 id="classroomTitleDialog" data-i18n="classroom.title" data-icon="graduation">
+          Classroom mode
+        </h2>
         <button
           class="modal-close"
           type="button"
           data-close-dialog="classroomDialog"
           aria-label="Close"
           data-i18n-aria="close"
-        >
-          ×
-        </button>
+          data-icon="close"
+        ></button>
       </div>
       <p class="modal-intro" data-i18n="classroom.intro">
         Build a reproducible student link. Students open a preset assignment with the algorithm,
@@ -493,10 +627,18 @@
         </label>
       </div>
       <div class="modal-actions">
-        <button id="btnClassroomCreate" class="primary" type="button" data-i18n="classroom.create">
+        <button
+          id="btnClassroomCreate"
+          class="primary"
+          type="button"
+          data-i18n="classroom.create"
+          data-icon="link"
+        >
           Create student link
         </button>
-        <button id="btnClassroomCopy" type="button" data-i18n="classroom.copy">Copy link</button>
+        <button id="btnClassroomCopy" type="button" data-i18n="classroom.copy" data-icon="copy">
+          Copy link
+        </button>
         <span id="classroomStatus" class="modal-status" role="status"></span>
       </div>
       <textarea
@@ -513,16 +655,15 @@
     <!-- Explore labs: pathfinding, DP and data structures -->
     <dialog id="exploreDialog" class="modal explore-modal" aria-labelledby="exploreTitle">
       <div class="modal-head">
-        <h2 id="exploreTitle" data-i18n="explore.title">🧭 Explore algorithms</h2>
+        <h2 id="exploreTitle" data-i18n="explore.title" data-icon="compass">Explore algorithms</h2>
         <button
           class="modal-close"
           type="button"
           data-close-dialog="exploreDialog"
           aria-label="Close"
           data-i18n-aria="close"
-        >
-          ×
-        </button>
+          data-icon="close"
+        ></button>
       </div>
       <p class="modal-intro" data-i18n="explore.intro">
         Three interactive labs beyond sorting: pathfinding on a graph grid, the LCS dynamic
@@ -537,8 +678,9 @@
           aria-selected="true"
           aria-controls="panelPath"
           data-i18n="explore.tabPath"
+          data-icon="compass"
         >
-          🧭 Pathfinding
+          Pathfinding
         </button>
         <button
           id="tabDp"
@@ -548,8 +690,9 @@
           aria-selected="false"
           aria-controls="panelDp"
           data-i18n="explore.tabDp"
+          data-icon="grid"
         >
-          🧮 Dynamic programming
+          Dynamic programming
         </button>
         <button
           id="tabDs"
@@ -559,8 +702,9 @@
           aria-selected="false"
           aria-controls="panelDs"
           data-i18n="explore.tabDs"
+          data-icon="tree"
         >
-          🌳 Data structures
+          Data structures
         </button>
       </div>
 
@@ -574,8 +718,18 @@
             <span><span data-i18n="speed">Speed</span> <span id="pathSpeedVal">55</span></span>
             <input type="range" id="pathSpeed" min="0" max="100" value="55" />
           </label>
-          <button id="btnPathNew" type="button" data-i18n="explore.newMaze">New maze</button>
-          <button id="btnPathRun" class="primary" type="button" data-i18n="explore.run">Run</button>
+          <button id="btnPathNew" type="button" data-i18n="explore.newMaze" data-icon="shuffle">
+            New maze
+          </button>
+          <button
+            id="btnPathRun"
+            class="primary"
+            type="button"
+            data-i18n="explore.run"
+            data-icon="play"
+          >
+            Run
+          </button>
           <span id="pathStatus" class="modal-status" role="status"></span>
         </div>
         <canvas
@@ -599,7 +753,13 @@
             <span data-i18n="explore.dp.right">String B</span>
             <input id="dpB" type="text" maxlength="12" value="DYNAMIC" />
           </label>
-          <button id="btnDpRun" class="primary" type="button" data-i18n="explore.dp.run">
+          <button
+            id="btnDpRun"
+            class="primary"
+            type="button"
+            data-i18n="explore.dp.run"
+            data-icon="grid"
+          >
             Compute LCS
           </button>
           <span id="dpStatus" class="modal-status" role="status"></span>
@@ -614,13 +774,26 @@
             <span data-i18n="explore.bst.value">Value</span>
             <input id="bstValue" type="number" min="1" max="99" placeholder="1–99" />
           </label>
-          <button id="btnBstInsert" class="primary" type="button" data-i18n="explore.bst.insert">
+          <button
+            id="btnBstInsert"
+            class="primary"
+            type="button"
+            data-i18n="explore.bst.insert"
+            data-icon="plus"
+          >
             Insert
           </button>
-          <button id="btnBstRandom" type="button" data-i18n="explore.bst.random">
+          <button
+            id="btnBstRandom"
+            type="button"
+            data-i18n="explore.bst.random"
+            data-icon="shuffle"
+          >
             Random tree
           </button>
-          <button id="btnBstClear" type="button" data-i18n="explore.bst.clear">Clear</button>
+          <button id="btnBstClear" type="button" data-i18n="explore.bst.clear" data-icon="trash">
+            Clear
+          </button>
           <span id="bstStatus" class="modal-status" role="status"></span>
         </div>
         <canvas

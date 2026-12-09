@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] — 2026-12-08
+
+### Fixed
+
+- CI and GitHub Pages deployment now run the test suite correctly on Node 22 by discovering `tests/*.test.mjs` with `scripts/test.mjs` instead of passing a directory to `node --test`.
+- The service-worker cache was bumped to `algoviz-v1.3.1`.
+
+### Changed
+
+- Replaced the emoji toolbar and dialog markers with a cohesive set of original inline SVG mask icons that stay offline, follow `currentColor` and work from `file://`.
+- Added author attribution for **Juan Marcos Bravo Medina (JMarc)** in the app, embed page and generated guides, with `rel="me"` metadata and a link to <https://linktr.ee/iam_jmarc>.
+- Updated package metadata with the full author name and Linktree URL.
+
 ## [1.3.0] — 2026-12-08
 
 ### Added

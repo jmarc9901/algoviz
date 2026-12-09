@@ -334,6 +334,7 @@ algoviz/
 │   ├── algoviz.test.mjs    # algorithms, frames, URL, i18n, plugins, exports
 │   ├── labs.test.mjs       # pathfinding, LCS and BST pure functions
 │   ├── docs.test.mjs       # generated guides, sitemap and metadata
+│   ├── embed.test.mjs      # embed.js non-browser safety
 │   ├── pwa.test.mjs        # manifest, service worker and UI wiring
 │   ├── fixtures/           # community language pack fixture
 │   └── dom-stub.mjs        # minimal DOM used to run app.js in Node
@@ -341,7 +342,8 @@ algoviz/
 │   ├── build.mjs           # copy static files into dist/
 │   ├── docs-data.mjs       # guide content
 │   ├── generate-docs.mjs   # generate EN/ES guides, sitemap and robots
-│   └── serve.mjs           # zero-dependency dev server
+│   ├── serve.mjs           # zero-dependency dev server
+│   └── test.mjs            # portable test discovery for Node 20/22+
 └── .github/workflows/      # CI + GitHub Pages deployment
 ```
 
@@ -395,4 +397,4 @@ Contributions are welcome — especially new algorithms, additional data pattern
 
 ## License
 
-[MIT](LICENSE) © Juan Marcos
+[MIT](LICENSE) © Juan Marcos Bravo Medina

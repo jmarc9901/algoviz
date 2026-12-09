@@ -442,14 +442,14 @@ const I18N = {
     speed: "Speed",
     data: "Data",
     generate: "Generate",
-    play: "▶ Play",
-    pause: "⏸ Pause",
-    back: "◀ Back",
+    play: "Play",
+    pause: "Pause",
+    back: "Back",
     stepButton: "Step",
     reset: "Reset",
-    share: "🔗 Share",
-    exportPng: "⬇ PNG",
-    install: "⬇ Install",
+    share: "Share",
+    exportPng: "PNG",
+    install: "Install",
     showCode: "Code & variables",
     copied: "Link copied!",
     copyPrompt: "Copy this link:",
@@ -462,7 +462,7 @@ const I18N = {
     "state.running": "running…",
     "state.paused": "paused",
     "state.editing": "editing…",
-    "state.sorted": "✓ sorted",
+    "state.sorted": "sorted",
     "legend.compare": "comparing",
     "legend.swap": "swap",
     "legend.write": "write",
@@ -472,7 +472,7 @@ const I18N = {
     "viz.label": "Array bars",
     "viz.barLabel": "Bar {index}",
     "viz.barValue": "Value {value}",
-    hint: "💡 Drag any bar up or down to edit its value. With the visualization focused, use ←/→ to pick a bar and ↑/↓ to change it.",
+    hint: "Drag any bar up or down to edit its value. With the visualization focused, use ←/→ to pick a bar and ↑/↓ to change it.",
     "viz.desc": "Step {step} of {total}. {operation}",
     "op.compare": "Comparing positions {a} and {b}.",
     "op.swap": "Swapping positions {a} and {b}.",
@@ -482,7 +482,7 @@ const I18N = {
     pseudocode: "Pseudocode",
     variables: "Variables",
     noVariables: "No active variables",
-    "bench.title": "📊 Benchmark",
+    "bench.title": "Benchmark",
     "bench.intro": "Run every algorithm on the same data and compare operations and time.",
     "bench.compare": "Compare algorithms",
     "bench.thAlgorithm": "Algorithm",
@@ -497,6 +497,8 @@ const I18N = {
     "bench.edited": " · manually edited",
     "bench.fastest": "Fastest time",
     footer: "AlgoViz · built with vanilla JavaScript, no dependencies and no network connection.",
+    credit: "Created by",
+    "social.links": "All my links",
     skip: "Skip to visualization",
     switchLanguage: "Switch language",
     noscript: "AlgoViz needs JavaScript to animate the algorithms.",
@@ -509,11 +511,11 @@ const I18N = {
     "tooltip.play": "Play or pause",
     "tooltip.step": "Next frame",
     close: "Close",
-    exportGif: "🎞 GIF",
-    soundOn: "🔊 Sound",
-    soundOff: "🔇 Sound",
-    "race.open": "🏁 Race",
-    "race.title": "🏁 Race mode",
+    exportGif: "GIF",
+    soundOn: "Sound",
+    soundOff: "Sound",
+    "race.open": "Race",
+    "race.title": "Race mode",
     "race.intro":
       "Run every available algorithm on the same array. Each lane advances by the same number of operations, so the algorithm that needs fewer operations crosses the finish line sooner.",
     "race.start": "Start race",
@@ -524,8 +526,8 @@ const I18N = {
     "race.winner": "Winner: {name}",
     "race.opsUnit": "ops",
     "race.laneOps": "{ops} ops · {compare} comparisons · {swap} swaps",
-    "lab.open": "📈 Big-O Lab",
-    "lab.title": "📈 Big-O Lab",
+    "lab.open": "Big-O Lab",
+    "lab.title": "Big-O Lab",
     "lab.intro":
       "Measure the same algorithms at several input sizes and fit their empirical growth on a log-log chart. The dashed lines are reference curves, not measurements.",
     "lab.pattern": "Pattern",
@@ -550,8 +552,8 @@ const I18N = {
     "lab.linearithmic": "n log n",
     "lab.note":
       "Sizes: {sizes} · pattern: {pattern}. The exponent is the slope of log(value) versus log(n); a value near 2 suggests quadratic growth and near 1 suggests linearithmic growth.",
-    "canvas.open": "⚡ 1,000+",
-    "canvas.title": "⚡ 1,000+ elements",
+    "canvas.open": "1,000+",
+    "canvas.title": "1,000+ elements",
     "canvas.intro":
       "A streaming canvas renderer for large arrays. Frames are generated lazily instead of being stored, so the timeline is replaced by a simplified play/pause transport.",
     "canvas.start": "Start",
@@ -564,13 +566,13 @@ const I18N = {
     "canvas.state": "State",
     "canvas.ready": "ready",
     "canvas.running": "streaming…",
-    "canvas.sorted": "✓ sorted",
+    "canvas.sorted": "sorted",
     "canvas.stopped": "paused",
     "canvas.chartLabel": "Large array visualization",
     "canvas.note":
       "Streaming mode: {size} elements · pattern: {pattern}. Timeline seeking is disabled; the run is generated lazily.",
-    "challenge.open": "🎯 Challenge",
-    "challenge.title": "🎯 Which algorithm is this?",
+    "challenge.open": "Challenge",
+    "challenge.title": "Which algorithm is this?",
     "challenge.intro":
       "Watch the animation and guess the algorithm. Then share the challenge with a friend.",
     "challenge.again": "New challenge",
@@ -578,16 +580,16 @@ const I18N = {
     "challenge.correct": "Correct! It is {name}.",
     "challenge.wrong": "Not quite. It is {name}.",
     "challenge.shareCopied": "Challenge link copied!",
-    "docs.open": "📚 Algorithms",
-    "embed.open": "⧉ Embed",
-    "embed.title": "⧉ Embed AlgoViz",
+    "docs.open": "Algorithms",
+    "embed.open": "Embed",
+    "embed.title": "Embed AlgoViz",
     "embed.intro":
       "Copy an iframe or web component snippet. The embed keeps the current array, algorithm and language, works offline and does not load third-party code.",
     "embed.codeLabel": "Embed code",
     "embed.copy": "Copy embed code",
-    "embed.openFull": "Open the full AlgoViz app ↗",
-    "classroom.open": "🏫 Classroom",
-    "classroom.title": "🏫 Classroom mode",
+    "embed.openFull": "Open the full AlgoViz app",
+    "classroom.open": "Classroom",
+    "classroom.title": "Classroom mode",
     "classroom.intro":
       "Build a reproducible student link. Students open a preset assignment with the algorithm, size, pattern and seed locked, while play, step and speed stay available.",
     "classroom.name": "Assignment title",
@@ -598,13 +600,13 @@ const I18N = {
     "classroom.defaultTitle": "Sorting practice",
     "classroom.bannerMeta": "{algorithm} · {size} elements · {pattern}",
     "classroom.exit": "Exit classroom mode",
-    "explore.open": "🧭 Explore",
-    "explore.title": "🧭 Explore algorithms",
+    "explore.open": "Explore",
+    "explore.title": "Explore algorithms",
     "explore.intro":
       "Three interactive labs beyond sorting: pathfinding on a graph grid, the LCS dynamic programming table and a binary search tree.",
-    "explore.tabPath": "🧭 Pathfinding",
-    "explore.tabDp": "🧮 Dynamic programming",
-    "explore.tabDs": "🌳 Data structures",
+    "explore.tabPath": "Pathfinding",
+    "explore.tabDp": "Dynamic programming",
+    "explore.tabDs": "Data structures",
     "explore.algorithm": "Algorithm",
     "explore.newMaze": "New maze",
     "explore.run": "Run",
@@ -639,14 +641,14 @@ const I18N = {
     speed: "Velocidad",
     data: "Datos",
     generate: "Generar",
-    play: "▶ Reproducir",
-    pause: "⏸ Pausar",
-    back: "◀ Atrás",
+    play: "Reproducir",
+    pause: "Pausar",
+    back: "Atrás",
     stepButton: "Paso a paso",
     reset: "Reiniciar",
-    share: "🔗 Compartir",
-    exportPng: "⬇ PNG",
-    install: "⬇ Instalar",
+    share: "Compartir",
+    exportPng: "PNG",
+    install: "Instalar",
     showCode: "Código y variables",
     copied: "¡Enlace copiado!",
     copyPrompt: "Copia este enlace:",
@@ -659,7 +661,7 @@ const I18N = {
     "state.running": "ejecutando…",
     "state.paused": "pausado",
     "state.editing": "editando…",
-    "state.sorted": "✓ ordenado",
+    "state.sorted": "ordenado",
     "legend.compare": "comparando",
     "legend.swap": "intercambio",
     "legend.write": "escritura",
@@ -669,7 +671,7 @@ const I18N = {
     "viz.label": "Barras del array",
     "viz.barLabel": "Barra {index}",
     "viz.barValue": "Valor {value}",
-    hint: "💡 Arrastra cualquier barra hacia arriba o abajo para editar su valor. Con el visualizador enfocado, usa ←/→ para elegir una barra y ↑/↓ para cambiarla.",
+    hint: "Arrastra cualquier barra hacia arriba o abajo para editar su valor. Con el visualizador enfocado, usa ←/→ para elegir una barra y ↑/↓ para cambiarla.",
     "viz.desc": "Paso {step} de {total}. {operation}",
     "op.compare": "Comparando las posiciones {a} y {b}.",
     "op.swap": "Intercambiando las posiciones {a} y {b}.",
@@ -679,7 +681,7 @@ const I18N = {
     pseudocode: "Pseudocódigo",
     variables: "Variables",
     noVariables: "Sin variables activas",
-    "bench.title": "📊 Benchmark",
+    "bench.title": "Benchmark",
     "bench.intro":
       "Ejecuta todos los algoritmos sobre los mismos datos y compara operaciones y tiempo.",
     "bench.compare": "Comparar algoritmos",
@@ -695,6 +697,8 @@ const I18N = {
     "bench.edited": " · datos editados a mano",
     "bench.fastest": "Tiempo más bajo",
     footer: "AlgoViz · implementado en JavaScript puro, sin dependencias ni conexión a internet.",
+    credit: "Creado por",
+    "social.links": "Todos mis enlaces",
     skip: "Saltar al visualizador",
     switchLanguage: "Cambiar idioma",
     noscript: "AlgoViz necesita JavaScript para animar los algoritmos.",
@@ -707,11 +711,11 @@ const I18N = {
     "tooltip.play": "Reproducir o pausar",
     "tooltip.step": "Fotograma siguiente",
     close: "Cerrar",
-    exportGif: "🎞 GIF",
-    soundOn: "🔊 Sonido",
-    soundOff: "🔇 Sonido",
-    "race.open": "🏁 Carrera",
-    "race.title": "🏁 Modo carrera",
+    exportGif: "GIF",
+    soundOn: "Sonido",
+    soundOff: "Sonido",
+    "race.open": "Carrera",
+    "race.title": "Modo carrera",
     "race.intro":
       "Ejecuta todos los algoritmos disponibles sobre el mismo array. Cada carril avanza la misma cantidad de operaciones, así que el algoritmo que necesita menos operaciones cruza antes la meta.",
     "race.start": "Iniciar carrera",
@@ -722,8 +726,8 @@ const I18N = {
     "race.winner": "Ganador: {name}",
     "race.opsUnit": "ops",
     "race.laneOps": "{ops} ops · {compare} comparaciones · {swap} intercambios",
-    "lab.open": "📈 Laboratorio Big-O",
-    "lab.title": "📈 Laboratorio Big-O",
+    "lab.open": "Laboratorio Big-O",
+    "lab.title": "Laboratorio Big-O",
     "lab.intro":
       "Mide los mismos algoritmos con varios tamaños de entrada y ajusta su crecimiento empírico en un gráfico log-log. Las líneas discontinuas son curvas de referencia, no mediciones.",
     "lab.pattern": "Patrón",
@@ -748,8 +752,8 @@ const I18N = {
     "lab.linearithmic": "n log n",
     "lab.note":
       "Tamaños: {sizes} · patrón: {pattern}. El exponente es la pendiente de log(valor) frente a log(n); un valor cercano a 2 sugiere crecimiento cuadrático y cerca de 1, linealítmico.",
-    "canvas.open": "⚡ 1.000+",
-    "canvas.title": "⚡ 1.000+ elementos",
+    "canvas.open": "1.000+",
+    "canvas.title": "1.000+ elementos",
     "canvas.intro":
       "Renderizador canvas en streaming para arrays grandes. Los fotogramas se generan de forma perezosa en vez de almacenarse, así que la línea de tiempo se sustituye por un transporte simplificado de reproducir/pausar.",
     "canvas.start": "Iniciar",
@@ -762,13 +766,13 @@ const I18N = {
     "canvas.state": "Estado",
     "canvas.ready": "listo",
     "canvas.running": "streaming…",
-    "canvas.sorted": "✓ ordenado",
+    "canvas.sorted": "ordenado",
     "canvas.stopped": "pausado",
     "canvas.chartLabel": "Visualización de array grande",
     "canvas.note":
       "Modo streaming: {size} elementos · patrón: {pattern}. La búsqueda en la línea de tiempo está desactivada; la ejecución se genera de forma perezosa.",
-    "challenge.open": "🎯 Reto",
-    "challenge.title": "🎯 ¿Qué algoritmo es?",
+    "challenge.open": "Reto",
+    "challenge.title": "¿Qué algoritmo es?",
     "challenge.intro":
       "Observa la animación y adivina el algoritmo. Después comparte el reto con alguien.",
     "challenge.again": "Nuevo reto",
@@ -776,16 +780,16 @@ const I18N = {
     "challenge.correct": "¡Correcto! Es {name}.",
     "challenge.wrong": "Casi. Es {name}.",
     "challenge.shareCopied": "¡Enlace del reto copiado!",
-    "docs.open": "📚 Algoritmos",
-    "embed.open": "⧉ Insertar",
-    "embed.title": "⧉ Insertar AlgoViz",
+    "docs.open": "Algoritmos",
+    "embed.open": "Insertar",
+    "embed.title": "Insertar AlgoViz",
     "embed.intro":
       "Copia un fragmento de iframe o de componente web. La integración conserva el array, el algoritmo y el idioma actuales, funciona offline y no carga código de terceros.",
     "embed.codeLabel": "Código para insertar",
     "embed.copy": "Copiar código",
-    "embed.openFull": "Abrir la aplicación completa ↗",
-    "classroom.open": "🏫 Aula",
-    "classroom.title": "🏫 Modo aula",
+    "embed.openFull": "Abrir la aplicación completa",
+    "classroom.open": "Aula",
+    "classroom.title": "Modo aula",
     "classroom.intro":
       "Crea un enlace reproducible para estudiantes. Abren una tarea con algoritmo, tamaño, patrón y semilla fijados, y mantienen reproducción, paso a paso y velocidad.",
     "classroom.name": "Título de la tarea",
@@ -796,13 +800,13 @@ const I18N = {
     "classroom.defaultTitle": "Práctica de ordenamiento",
     "classroom.bannerMeta": "{algorithm} · {size} elementos · {pattern}",
     "classroom.exit": "Salir del modo aula",
-    "explore.open": "🧭 Explorar",
-    "explore.title": "🧭 Explorar algoritmos",
+    "explore.open": "Explorar",
+    "explore.title": "Explorar algoritmos",
     "explore.intro":
       "Tres laboratorios interactivos más allá del ordenamiento: búsqueda de caminos en una rejilla, tabla de programación dinámica para LCS y un árbol binario de búsqueda.",
-    "explore.tabPath": "🧭 Caminos",
-    "explore.tabDp": "🧮 Programación dinámica",
-    "explore.tabDs": "🌳 Estructuras de datos",
+    "explore.tabPath": "Caminos",
+    "explore.tabDp": "Programación dinámica",
+    "explore.tabDs": "Estructuras de datos",
     "explore.algorithm": "Algoritmo",
     "explore.newMaze": "Nuevo laberinto",
     "explore.run": "Ejecutar",
@@ -1147,7 +1151,9 @@ function delayMs() {
 
 function setState(key) {
   state.stateKey = key;
-  $("statState").textContent = t(`state.${key}`);
+  const element = $("statState");
+  element.textContent = t(`state.${key}`);
+  element.dataset.state = key;
 }
 
 function stop() {
@@ -1157,6 +1163,7 @@ function stop() {
   }
   const button = $("btnPlay");
   button.textContent = t("play");
+  button.dataset.icon = "play";
   button.classList.remove("primary");
   $("btnStep").disabled = false;
   $("btnBack").disabled = false;
@@ -1367,6 +1374,7 @@ function play() {
 
   const button = $("btnPlay");
   button.textContent = t("pause");
+  button.dataset.icon = "pause";
   button.classList.add("primary");
   $("btnStep").disabled = true;
   setState("running");
@@ -1697,7 +1705,9 @@ function renderBenchmark() {
         <td class="num">${fmt(result.ops)}</td>
         <td><div class="bench-bar" style="width: ${width}%"></div></td>
         <td class="num">${result.time.toFixed(2)}${
-          isFastestTime ? ` <span class="fastest" title="${t("bench.fastest")}">⚡</span>` : ""
+          isFastestTime
+            ? ` <span class="fastest" title="${t("bench.fastest")}" aria-label="${t("bench.fastest")}" data-icon="bolt"></span>`
+            : ""
         }</td>
       </tr>`;
   }
@@ -1822,11 +1832,18 @@ function scheduleUrlUpdate(delay = 250) {
 
 function flashButton(button, text) {
   if (!button) return;
-  if (!button.dataset.originalText) button.dataset.originalText = button.textContent;
+  if (!button.dataset.originalText) {
+    button.dataset.originalText = button.textContent;
+    button.dataset.originalIcon = button.dataset.icon || "";
+  }
   button.textContent = text;
+  button.dataset.icon = "check";
   setTimeout(() => {
     button.textContent = button.dataset.originalText;
+    if (button.dataset.originalIcon) button.dataset.icon = button.dataset.originalIcon;
+    else delete button.dataset.icon;
     delete button.dataset.originalText;
+    delete button.dataset.originalIcon;
   }, 1600);
 }
 
@@ -2386,7 +2403,10 @@ function stopLarge() {
   cancelLargeTick();
   if (largeRun.status === "running") largeRun.status = "stopped";
   const button = $("btnCanvasStart");
-  if (button) button.textContent = t("canvas.start");
+  if (button) {
+    button.textContent = t("canvas.start");
+    button.dataset.icon = "play";
+  }
   drawLargeFrame();
 }
 
@@ -2412,7 +2432,10 @@ function resetLarge() {
     timer: null,
   };
   const button = $("btnCanvasStart");
-  if (button) button.textContent = t("canvas.start");
+  if (button) {
+    button.textContent = t("canvas.start");
+    button.dataset.icon = "play";
+  }
   drawLargeFrame();
 }
 
@@ -2453,7 +2476,10 @@ function largeLoop(now) {
   drawLargeFrame();
   const button = $("btnCanvasStart");
   if (largeRun.done) {
-    if (button) button.textContent = t("canvas.start");
+    if (button) {
+      button.textContent = t("canvas.start");
+      button.dataset.icon = "play";
+    }
   } else if (largeRun.running) {
     scheduleLargeLoop();
   }
@@ -2474,7 +2500,10 @@ function startLarge() {
   largeRun.done = false;
   largeRun.status = "running";
   const button = $("btnCanvasStart");
-  if (button) button.textContent = t("canvas.pause");
+  if (button) {
+    button.textContent = t("canvas.pause");
+    button.dataset.icon = "pause";
+  }
   updateLargeStats();
   scheduleLargeLoop();
 }
@@ -2640,7 +2669,7 @@ function exportGif() {
   );
   if (button) {
     button.disabled = false;
-    flashButton(button, "✓ GIF");
+    flashButton(button, t("exportGif"));
   }
 }
 
@@ -2663,6 +2692,7 @@ function applySoundButton() {
   if (!button) return;
   button.setAttribute("aria-pressed", state.sound ? "true" : "false");
   button.textContent = state.sound ? t("soundOn") : t("soundOff");
+  button.dataset.icon = state.sound ? "volume" : "volume-off";
 }
 
 function toggleSound() {
@@ -2998,7 +3028,10 @@ function applyLanguage() {
   }
 
   const playButton = $("btnPlay");
-  if (playButton) playButton.textContent = timer ? t("pause") : t("play");
+  if (playButton) {
+    playButton.textContent = timer ? t("pause") : t("play");
+    playButton.dataset.icon = timer ? "pause" : "play";
+  }
   for (const bar of bars) {
     bar.setAttribute("aria-label", t("viz.barLabel", { index: Number(bar.dataset.index) + 1 }));
     const value = Number(bar.getAttribute("aria-valuenow"));
@@ -3031,8 +3064,10 @@ function applyLanguage() {
   if (largeRun) {
     updateLargeStats();
     const largeButton = $("btnCanvasStart");
-    if (largeButton)
+    if (largeButton) {
       largeButton.textContent = t(largeRun.running ? "canvas.pause" : "canvas.start");
+      largeButton.dataset.icon = largeRun.running ? "pause" : "play";
+    }
   }
   updateClassroomBanner();
   if (typeof document.dispatchEvent === "function" && typeof CustomEvent === "function") {

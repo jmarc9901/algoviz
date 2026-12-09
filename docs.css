@@ -23,6 +23,10 @@
   text-decoration: none;
 }
 
+.docs-brand[data-icon]::before {
+  color: var(--accent-2);
+}
+
 .docs-header nav {
   display: flex;
   flex-wrap: wrap;
@@ -225,6 +229,32 @@
 
 .docs-footer p {
   margin: 0.3rem 0;
+}
+
+.docs-footer a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.docs-footer a:hover {
+  color: var(--accent-2);
+}
+
+.docs-credit,
+.docs-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.docs-credit .author-tag {
+  margin-left: 0.15rem;
 }
 
 @media (max-width: 640px) {

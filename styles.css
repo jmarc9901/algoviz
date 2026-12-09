@@ -13,10 +13,170 @@
   --pivot: #c084fc;
   --sorted: #22c55e;
   --bar: #38bdf8;
+
+  /* Original monochrome UI icons, embedded so the app stays offline and file:// friendly. */
+  --icon-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5.5v13l10-6.5z' fill='black'/%3E%3C/svg%3E");
+  --icon-pause: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 5v14M15 5v14'/%3E%3C/svg%3E");
+  --icon-step: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5v14'/%3E%3Cpath d='M9 12l9-7v14z' fill='black'/%3E%3C/svg%3E");
+  --icon-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 18l-6-6 6-6'/%3E%3C/svg%3E");
+  --icon-reset: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 2.6-6.4M3 4v6h6'/%3E%3C/svg%3E");
+  --icon-sparkles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z'/%3E%3C/svg%3E");
+  --icon-share: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='2.5'/%3E%3Ccircle cx='6' cy='12' r='2.5'/%3E%3Ccircle cx='18' cy='19' r='2.5'/%3E%3Cpath d='M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4'/%3E%3C/svg%3E");
+  --icon-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Ccircle cx='8.5' cy='9' r='1.5'/%3E%3Cpath d='M21 15l-5-5L5 20'/%3E%3C/svg%3E");
+  --icon-film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4'/%3E%3C/svg%3E");
+  --icon-flag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E");
+  --icon-chart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19V5M4 19h16M8 16v-5M12 16V7M16 16v-8'/%3E%3C/svg%3E");
+  --icon-bolt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2L4.5 13H11l-1 9L19.5 11H13V2z' fill='black'/%3E%3C/svg%3E");
+  --icon-target: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='1' fill='black'/%3E%3C/svg%3E");
+  --icon-compass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M15.5 8.5l-2 5-5 2 2-5 5-2z'/%3E%3C/svg%3E");
+  --icon-graduation: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9l10-5 10 5-10 5L2 9zM6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v6'/%3E%3C/svg%3E");
+  --icon-code: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 4l-3 16'/%3E%3C/svg%3E");
+  --icon-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5zM4 5.5v16M8 7h8M8 11h6'/%3E%3C/svg%3E");
+  --icon-volume: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9v6h4l5 4V5L9 9H5zM18 9a4 4 0 0 1 0 6M20.5 6.5a8 8 0 0 1 0 11'/%3E%3C/svg%3E");
+  --icon-volume-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9v6h4l5 4V5L9 9H5zM18 9l4 6M22 9l-4 6'/%3E%3C/svg%3E");
+  --icon-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12M7 10l5 5 5-5M4 21h16'/%3E%3C/svg%3E");
+  --icon-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.5 3.5 6 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-6-3.5-9s1-6.5 3.5-9z'/%3E%3C/svg%3E");
+  --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --icon-external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5'/%3E%3C/svg%3E");
+  --icon-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2'/%3E%3C/svg%3E");
+  --icon-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M9 3v18M15 3v18M3 9h18M3 15h18'/%3E%3C/svg%3E");
+  --icon-tree: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4' r='2'/%3E%3Ccircle cx='6' cy='13' r='2'/%3E%3Ccircle cx='18' cy='13' r='2'/%3E%3Ccircle cx='4' cy='21' r='2'/%3E%3Ccircle cx='9' cy='21' r='2'/%3E%3Cpath d='M12 6v3M12 9l-4 2M12 9l4 2M6 15v4M6 19l-1 0M6 19l2 0'/%3E%3C/svg%3E");
+  --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --icon-trash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6'/%3E%3C/svg%3E");
+  --icon-shuffle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h4c4 0 6 10 10 10h4M17 4l3 3-3 3M3 17h4c1.4 0 2.6-1.2 3.7-2.8M21 14l-3 3 3 3'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E");
+  --icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 8h.01M11 12h1v5h1'/%3E%3C/svg%3E");
 }
 
 * {
   box-sizing: border-box;
+}
+
+[data-icon] {
+  --icon: none;
+}
+
+[data-icon]::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.42em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+  vertical-align: -0.12em;
+}
+
+button[data-icon],
+a[data-icon],
+.lang-btn[data-icon] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+button[data-icon]::before,
+a[data-icon]::before {
+  margin-right: 0;
+}
+
+[data-icon="play"] {
+  --icon: var(--icon-play);
+}
+[data-icon="pause"] {
+  --icon: var(--icon-pause);
+}
+[data-icon="step"] {
+  --icon: var(--icon-step);
+}
+[data-icon="back"] {
+  --icon: var(--icon-back);
+}
+[data-icon="reset"] {
+  --icon: var(--icon-reset);
+}
+[data-icon="sparkles"] {
+  --icon: var(--icon-sparkles);
+}
+[data-icon="share"] {
+  --icon: var(--icon-share);
+}
+[data-icon="image"] {
+  --icon: var(--icon-image);
+}
+[data-icon="film"] {
+  --icon: var(--icon-film);
+}
+[data-icon="flag"] {
+  --icon: var(--icon-flag);
+}
+[data-icon="chart"] {
+  --icon: var(--icon-chart);
+}
+[data-icon="bolt"] {
+  --icon: var(--icon-bolt);
+}
+[data-icon="target"] {
+  --icon: var(--icon-target);
+}
+[data-icon="compass"] {
+  --icon: var(--icon-compass);
+}
+[data-icon="graduation"] {
+  --icon: var(--icon-graduation);
+}
+[data-icon="code"] {
+  --icon: var(--icon-code);
+}
+[data-icon="book"] {
+  --icon: var(--icon-book);
+}
+[data-icon="volume"] {
+  --icon: var(--icon-volume);
+}
+[data-icon="volume-off"] {
+  --icon: var(--icon-volume-off);
+}
+[data-icon="download"] {
+  --icon: var(--icon-download);
+}
+[data-icon="globe"] {
+  --icon: var(--icon-globe);
+}
+[data-icon="close"] {
+  --icon: var(--icon-close);
+}
+[data-icon="external"] {
+  --icon: var(--icon-external);
+}
+[data-icon="link"] {
+  --icon: var(--icon-link);
+}
+[data-icon="grid"] {
+  --icon: var(--icon-grid);
+}
+[data-icon="tree"] {
+  --icon: var(--icon-tree);
+}
+[data-icon="copy"] {
+  --icon: var(--icon-copy);
+}
+[data-icon="plus"] {
+  --icon: var(--icon-plus);
+}
+[data-icon="trash"] {
+  --icon: var(--icon-trash);
+}
+[data-icon="shuffle"] {
+  --icon: var(--icon-shuffle);
+}
+[data-icon="check"] {
+  --icon: var(--icon-check);
+}
+[data-icon="info"] {
+  --icon: var(--icon-info);
 }
 
 [hidden] {
@@ -89,6 +249,30 @@ header {
 h1 {
   margin: 0;
   font-size: 2.2rem;
+}
+h1[data-icon]::before {
+  width: 0.86em;
+  height: 0.86em;
+  margin-right: 0.22em;
+  color: var(--accent-2);
+  vertical-align: -0.04em;
+}
+.modal-head h2[data-icon]::before,
+.bench-head h2[data-icon]::before {
+  color: var(--accent-2);
+}
+.modal-close[data-icon]::before {
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0;
+}
+.lang-btn[data-icon] {
+  gap: 0.35rem;
+}
+.lang-btn[data-icon]::before {
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0;
 }
 .subtitle {
   color: var(--muted);
@@ -200,6 +384,22 @@ button:disabled {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+#statState {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+#statState[data-state="sorted"] {
+  color: var(--sorted);
+}
+#statState[data-state="sorted"]::before {
+  content: "";
+  width: 0.72em;
+  height: 0.72em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
 
 .legend {
   margin-left: auto;
@@ -293,6 +493,10 @@ button:disabled {
   color: var(--muted);
   font-size: 0.8rem;
   text-align: center;
+}
+.viz-hint[data-icon]::before {
+  color: var(--accent-2);
+  vertical-align: -0.16em;
 }
 
 .viz-actions {
@@ -511,8 +715,13 @@ button.ghost:hover {
 }
 
 .fastest {
+  display: inline-block;
   color: var(--write);
   cursor: help;
+}
+.fastest[data-icon]::before {
+  margin-right: 0;
+  vertical-align: -0.12em;
 }
 
 /* ------------------------------- Modals ---------------------------------- */
@@ -805,6 +1014,65 @@ footer {
   color: var(--muted);
   font-size: 0.8rem;
   padding: 1.5rem 0 2.5rem;
+}
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.site-footer p {
+  margin: 0.22rem 0;
+}
+.footer-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.author-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.author-link:hover,
+.social-link:hover {
+  color: var(--accent-2);
+}
+.author-tag {
+  padding: 0.08rem 0.42rem;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--accent-2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.inline-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+}
+.inline-icon[data-icon]::before {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0;
+}
+.footer-social {
+  margin-top: 0.45rem !important;
+}
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  text-decoration: none;
 }
 
 /* ------------------------------- Responsive ----------------------------- */

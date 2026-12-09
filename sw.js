@@ -1,5 +1,5 @@
 /* AlgoViz service worker: offline-first app shell with background updates. */
-const CACHE = "algoviz-v1.3.0";
+const CACHE = "algoviz-v1.3.1";
 const ASSETS = [
   "./",
   "./index.html",

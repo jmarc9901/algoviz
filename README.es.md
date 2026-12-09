@@ -263,6 +263,7 @@ algoviz/
 │   ├── algoviz.test.mjs    # algoritmos, frames, URL, i18n, plugins y exports
 │   ├── labs.test.mjs       # funciones puras de caminos, LCS y BST
 │   ├── docs.test.mjs       # guías generadas, sitemap y metadatos
+│   ├── embed.test.mjs      # seguridad de embed.js fuera del navegador
 │   ├── pwa.test.mjs        # manifest, service worker y wiring de UI
 │   ├── fixtures/           # paquete de idioma comunitario de prueba
 │   └── dom-stub.mjs        # DOM mínimo para ejecutar app.js en Node
@@ -270,7 +271,8 @@ algoviz/
 │   ├── build.mjs           # copia los archivos estáticos a dist/
 │   ├── docs-data.mjs       # contenido de las guías
 │   ├── generate-docs.mjs   # genera guías EN/ES, sitemap y robots
-│   └── serve.mjs           # servidor de desarrollo sin dependencias
+│   ├── serve.mjs           # servidor de desarrollo sin dependencias
+│   └── test.mjs            # descubre tests en Node 20/22+
 └── .github/workflows/      # CI + despliegue a GitHub Pages
 ```
 
@@ -307,4 +309,4 @@ Las contribuciones son bienvenidas. Lee [CONTRIBUTING.md](CONTRIBUTING.md), sigu
 
 ## Licencia
 
-[MIT](LICENSE) © Juan Marcos
+[MIT](LICENSE) © Juan Marcos Bravo Medina

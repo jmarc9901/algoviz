@@ -398,7 +398,10 @@
     if (pathState && pathState.timer) clearInterval(pathState.timer);
     if (pathState) pathState.timer = null;
     const button = $("btnPathRun");
-    if (button) button.textContent = tr("explore.run");
+    if (button) {
+      button.textContent = tr("explore.run");
+      button.dataset.icon = "play";
+    }
   }
 
   function resetPath(seed = String(Date.now())) {
@@ -427,7 +430,10 @@
     drawPath();
     updatePathStatus();
     const button = $("btnPathRun");
-    if (button) button.textContent = tr("explore.pause");
+    if (button) {
+      button.textContent = tr("explore.pause");
+      button.dataset.icon = "pause";
+    }
     pathState.timer = setInterval(() => {
       if (!pathState || !pathState.solution) return;
       pathState.index++;
@@ -708,6 +714,8 @@
     selectTab(activeTab);
     document.addEventListener("algoviz:language", () => {
       updatePathStatus();
+      const pathButton = $("btnPathRun");
+      if (pathButton) pathButton.dataset.icon = pathState && pathState.timer ? "pause" : "play";
       if (dpState) renderDp();
       if (bstState) renderBst();
       selectTab(activeTab);

@@ -9,7 +9,9 @@
       content="Embed the AlgoViz algorithm visualizer in any blog, classroom page or documentation site with an iframe or the algoviz-embed web component."
     />
     <meta name="theme-color" content="#0f1220" />
+    <meta name="author" content="Juan Marcos Bravo Medina (JMarc)" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="me" href="https://linktr.ee/iam_jmarc" />
     <link rel="canonical" href="https://jmarc9901.github.io/algoviz/embed.html" />
     <link rel="stylesheet" href="styles.css" />
     <style>
@@ -51,7 +53,7 @@
   </head>
   <body>
     <header>
-      <h1>⚡ Embed AlgoViz</h1>
+      <h1 data-icon="bolt">Embed AlgoViz</h1>
       <p class="subtitle">A zero-dependency visualizer for blogs, classrooms and documentation.</p>
     </header>
 
@@ -104,11 +106,36 @@
         Open <a href="index.html">the full AlgoViz app</a> to generate an embed snippet with your
         current array.
       </p>
-      <a class="back" href="index.html">← Back to AlgoViz</a>
+      <a class="back" href="index.html" data-icon="back">Back to AlgoViz</a>
     </main>
 
-    <footer>
+    <footer class="site-footer">
+      <p class="footer-credit">
+        Created by
+        <a
+          class="author-link"
+          href="https://linktr.ee/iam_jmarc"
+          target="_blank"
+          rel="me noopener noreferrer"
+        >
+          <span>Juan Marcos Bravo Medina</span>
+          <span class="author-tag">JMarc</span>
+          <span class="inline-icon" data-icon="external" aria-hidden="true"></span>
+        </a>
+      </p>
       <p>AlgoViz · zero runtime dependencies · fully offline after the first load.</p>
+      <p class="footer-social">
+        <a
+          class="social-link"
+          href="https://linktr.ee/iam_jmarc"
+          target="_blank"
+          rel="me noopener noreferrer"
+          data-icon="link"
+        >
+          <span>All my links</span>
+          <span class="inline-icon" data-icon="external" aria-hidden="true"></span>
+        </a>
+      </p>
     </footer>
     <script src="embed.js"></script>
   </body>

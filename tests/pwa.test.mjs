@@ -47,6 +47,19 @@ test("service worker precaches the complete app shell", () => {
   assert.match(source, new RegExp(`algoviz-v${version.replaceAll(".", "\\.")}`));
 });
 
+test("index uses the offline SVG icon system and credits the author", () => {
+  const html = readFileSync(file("index.html"), "utf8");
+  const css = readFileSync(file("styles.css"), "utf8");
+  assert.match(html, /data-icon="play"/);
+  assert.match(css, /--icon-play:/);
+  assert.match(css, /--icon-pause:/);
+  assert.match(css, /\[data-icon="compass"\]/);
+  assert.match(html, /Juan Marcos Bravo Medina/);
+  assert.match(html, /https:\/\/linktr\.ee\/iam_jmarc/);
+  assert.match(html, /rel="me noopener noreferrer"/);
+  assert.doesNotMatch(html, /🔗|🏁|🧭|🏫|📚/u);
+});
+
 test("index.html connects the manifest, icons, extension registry and app scripts", () => {
   const html = readFileSync(file("index.html"), "utf8");
   assert.match(html, /rel="manifest" href="manifest\.webmanifest"/);
